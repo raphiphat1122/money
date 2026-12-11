@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import AuthScreen from './AuthScreen';
+import { auth, db } from './firebase';
 import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal} from 'lucide-react';
 
 type Currency='CNY'|'THB'; type Kind='income'|'expense'|'transfer';
 type Wallet={id:string;name:string;currency:Currency;openingBalance:number;note?:string};
 type Entry={id:string;title:string;amount:number;currency:Currency;kind:Kind;category:string;date:string;note?:string;walletId?:string;transferToWalletId?:string;transferToAmount?:number};
 type Budget={month:string;currency:Currency;category:string;amount:number};
-type AppData={entries:Entry[];opening:Record<Currency,number>;wallets:Wallet[];budgets:Budget[]};
+type Recurring={id:string;title:string;amount:number;currency:Currency;kind:'income'|'expense';category:string;walletId:string;frequency:'daily'|'weekly'|'monthly';nextDate:string};
+type SavingsGoal={id:string;name:string;target:number;saved:number;currency:Currency};
+type AppData={entries:Entry[];opening:Record<Currency,number>;wallets:Wallet[];budgets:Budget[];recurring:Recurring[];savingsGoals:SavingsGoal[]};
 const KEY='mali-money-v2'; const symbols:Record<Currency,string>={CNY:'¥',THB:'฿'};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmt=(n:number,c:Currency)=>symbols[c]+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -21,12 +27,20 @@ function validEntry(e:any):e is Entry{
  return !!e&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(e.amount)&&e.amount>0&&(e.currency==='CNY'||e.currency==='THB')&&['income','expense','transfer'].includes(e.kind)&&typeof e.category==='string'&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date);
 }
 function validBudget(b:any):b is Budget{
- return !!b&&typeof b.month==='string'&&/^\\d{4}-\\d{2}$/.test(b.month)&&(b.currency==='CNY'||b.currency==='THB')&&typeof b.category==='string'&&b.category.length>0&&Number.isFinite(b.amount)&&b.amount>0;
+ return !!b&&typeof b.month==='string'&&/^\d{4}-\d{2}$/.test(b.month)&&(b.currency==='CNY'||b.currency==='THB')&&typeof b.category==='string'&&b.category.length>0&&Number.isFinite(b.amount)&&b.amount>0;
+}
+function validRecurring(r:any):r is Recurring{
+ return !!r&&typeof r.id==='string'&&typeof r.title==='string'&&r.title.trim().length>0&&Number.isFinite(r.amount)&&r.amount>0&&(r.currency==='CNY'||r.currency==='THB')&&(r.kind==='income'||r.kind==='expense')&&typeof r.category==='string'&&typeof r.walletId==='string'&&['daily','weekly','monthly'].includes(r.frequency)&&typeof r.nextDate==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.nextDate);
+}
+function validSavingsGoal(g:any):g is SavingsGoal{
+ return !!g&&typeof g.id==='string'&&typeof g.name==='string'&&g.name.trim().length>0&&Number.isFinite(g.target)&&g.target>0&&Number.isFinite(g.saved)&&g.saved>=0&&(g.currency==='CNY'||g.currency==='THB');
 }
 function defaultData():AppData{
  return {
   entries:[],
   budgets:[],
+  recurring:[],
+  savingsGoals:[],
   opening:{CNY:0,THB:0},
   wallets:[
    {id:'wallet-cny',name:'กระเป๋า 1',currency:'CNY',openingBalance:0},
@@ -34,40 +48,473 @@ function defaultData():AppData{
   ],
  };
 }
-function load():AppData{
+function parseAppData(saved:any):AppData|null{
  try{
-  const raw=localStorage.getItem(KEY);
-  if(!raw)return defaultData();
-  const saved=JSON.parse(raw);
-  const validOpening=!!saved.opening&&Number.isFinite(saved.opening.CNY)&&saved.opening.CNY>=0&&Number.isFinite(saved.opening.THB)&&saved.opening.THB>=0;
-  const validWallets=Array.isArray(saved.wallets)&&saved.wallets.length>0&&saved.wallets.every(validWallet);
-  const validEntries=Array.isArray(saved.entries)&&saved.entries.every(validEntry);
-  const validBudgets=saved.budgets===undefined||(Array.isArray(saved.budgets)&&saved.budgets.every(validBudget));
-  if(!validOpening||!validWallets||!validEntries||!validBudgets){
-   try{localStorage.setItem(KEY+'.recovery',raw)}catch{}
-   return defaultData();
-  }
+  const validOpening=!!saved?.opening&&Number.isFinite(saved.opening.CNY)&&saved.opening.CNY>=0&&Number.isFinite(saved.opening.THB)&&saved.opening.THB>=0;
+  const validWallets=Array.isArray(saved?.wallets)&&saved.wallets.length>0&&saved.wallets.every(validWallet);
+  const validEntries=Array.isArray(saved?.entries)&&saved.entries.every(validEntry);
+  const validBudgets=saved?.budgets===undefined||(Array.isArray(saved.budgets)&&saved.budgets.every(validBudget));
+  const recurringValid=saved?.recurring===undefined||(Array.isArray(saved.recurring)&&saved.recurring.every(validRecurring));
+  const validSavingsGoals=saved?.savingsGoals===undefined||(Array.isArray(saved.savingsGoals)&&saved.savingsGoals.every(validSavingsGoal));
+
+  if(!validOpening||!validWallets||!validEntries||!validBudgets||!recurringValid||!validSavingsGoals)return null;
+
   const wallets:Wallet[]=saved.wallets;
   const entries:Entry[]=saved.entries.map((e:Entry)=>({
    ...e,
    walletId:e.walletId||wallets.find(w=>w.currency===e.currency)?.id||wallets[0].id
   }));
-  return {entries,opening:saved.opening,wallets,budgets:saved.budgets||[]};
+  const recurring=(saved.recurring||[]).filter((r:Recurring)=>wallets.some(w=>w.id===r.walletId));
+
+  return {
+   entries,
+   opening:saved.opening,
+   wallets,
+   budgets:saved.budgets||[],
+   recurring,
+   savingsGoals:saved.savingsGoals||[]
+  };
+ }catch{
+  return null;
+ }
+}
+
+function load(key=KEY):AppData{
+ try{
+  const raw=localStorage.getItem(key);
+  if(!raw)return defaultData();
+
+  const parsed=parseAppData(JSON.parse(raw));
+  if(parsed)return parsed;
+
+  try{localStorage.setItem(key+'.recovery',raw)}catch{}
+  return defaultData();
  }catch{
   try{
-   const raw=localStorage.getItem(KEY);
-   if(raw)localStorage.setItem(KEY+'.recovery',raw);
+   const raw=localStorage.getItem(key);
+   if(raw)localStorage.setItem(key+'.recovery',raw);
   }catch{}
   return defaultData();
  }
 }
 const monthLabel=(ym:string)=>{const [y,m]=ym.split('-').map(Number);return new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'}).format(new Date(y,m-1,1))};
+type AppDialog = {
+ title:string;
+ message:string;
+ kind:'alert'|'confirm';
+ confirmText?:string;
+ danger?:boolean;
+ onConfirm?:()=>void;
+};
+
+
+type AppSession =
+ | {status:'checking'}
+ | {status:'signedOut'}
+ | {status:'migration';uid:string;data:AppData;source:'cache'|'legacy'}
+ | {status:'ready';uid:string;data:AppData;cloudVersion:number;syncOnMount:boolean}
+ | {status:'loadError';message:string};
+
 export default function App(){
- const [data,setData]=useState<AppData>(load);
+ const [session,setSession]=useState<AppSession>({status:'checking'});
+
+ // ป้องกันการซูมตลอดทั้งแอป รวมถึงหน้าเข้าสู่ระบบ
+ useEffect(()=>{
+  const preventGesture=(event:Event)=>event.preventDefault();
+  const preventMultiTouch=(event:TouchEvent)=>{
+   if(event.touches.length>1)event.preventDefault();
+  };
+
+  document.addEventListener('gesturestart',preventGesture,{passive:false});
+  document.addEventListener('gesturechange',preventGesture,{passive:false});
+  document.addEventListener('gestureend',preventGesture,{passive:false});
+  document.addEventListener('touchmove',preventMultiTouch,{passive:false});
+
+  return ()=>{
+   document.removeEventListener('gesturestart',preventGesture);
+   document.removeEventListener('gesturechange',preventGesture);
+   document.removeEventListener('gestureend',preventGesture);
+   document.removeEventListener('touchmove',preventMultiTouch);
+  };
+ },[]);
+
+ useEffect(()=>{
+  let active=true;
+
+  const unsubscribe=onAuthStateChanged(auth,async user=>{
+   if(!active)return;
+
+   if(!user){
+    setSession({status:'signedOut'});
+    return;
+   }
+
+   try{
+    // ตรวจสอบข้อมูลบน Cloud ก่อนเสมอ
+    const cloudRef=doc(db,'users',user.uid,'appData','main');
+    const cloudSnapshot=await getDoc(cloudRef);
+
+    if(!active)return;
+
+    if(cloudSnapshot.exists()){
+     const remoteData=parseAppData(cloudSnapshot.data().data);
+
+     if(!remoteData){
+      setSession({
+       status:'loadError',
+       message:'พบข้อมูลบน Cloud แต่รูปแบบข้อมูลไม่ถูกต้อง ระบบจึงหยุดโหลดเพื่อป้องกันข้อมูลสูญหาย'
+      });
+      return;
+     }
+
+     setSession({status:'ready',uid:user.uid,data:remoteData,cloudVersion:Math.max(1,Number(cloudSnapshot.data().version)||1),syncOnMount:false});
+     return;
+    }
+
+    // Cloud ยังไม่มีข้อมูล จึงตรวจสอบข้อมูลในเครื่อง
+    const userKey=`${KEY}:${user.uid}`;
+    let cachedRaw='';
+    let legacyRaw='';
+
+    try{
+     cachedRaw=localStorage.getItem(userKey)||'';
+     legacyRaw=localStorage.getItem(KEY)||'';
+    }catch{}
+
+    if(cachedRaw){
+     const cachedData=parseAppData(JSON.parse(cachedRaw));
+
+     if(!cachedData){
+      setSession({
+       status:'loadError',
+       message:'ข้อมูลบัญชีนี้ในเครื่องมีปัญหา ระบบหยุดไว้ก่อนเพื่อป้องกันข้อมูลสูญหาย'
+      });
+      return;
+     }
+
+     setSession({
+      status:'migration',
+      uid:user.uid,
+      data:cachedData,
+      source:'cache'
+     });
+     return;
+    }
+
+    if(legacyRaw){
+     const legacyData=parseAppData(JSON.parse(legacyRaw));
+
+     if(!legacyData){
+      setSession({
+       status:'loadError',
+       message:'พบข้อมูลเดิมในเครื่อง แต่ข้อมูลไม่สมบูรณ์ กรุณาตรวจสอบไฟล์กู้คืนก่อนดำเนินการ'
+      });
+      return;
+     }
+
+     setSession({
+      status:'migration',
+      uid:user.uid,
+      data:legacyData,
+      source:'legacy'
+     });
+     return;
+    }
+
+    // บัญชีใหม่ที่ไม่มีข้อมูลทั้งบน Cloud และในเครื่อง
+    setSession({status:'ready',uid:user.uid,data:defaultData(),cloudVersion:0,syncOnMount:false});
+
+   }catch(error){
+    console.error('Firestore load error:',error);
+
+    if(!active)return;
+
+    // Cloud ใช้งานไม่ได้ ให้ลองเปิดข้อมูลสำรองของบัญชีนี้ก่อน
+    let cachedRaw='';
+    let legacyRaw='';
+
+    try{
+     cachedRaw=localStorage.getItem(`${KEY}:${user.uid}`)||'';
+     legacyRaw=localStorage.getItem(KEY)||'';
+    }catch(storageError){
+     console.error('Local storage read error:',storageError);
+     setSession({
+      status:'loadError',
+      message:'ไม่สามารถอ่านข้อมูลสำรองในเครื่องได้ กรุณาตรวจสอบพื้นที่จัดเก็บของเบราว์เซอร์'
+     });
+     return;
+    }
+
+    if(cachedRaw){
+     let cachedData:AppData|null=null;
+
+     try{
+      cachedData=parseAppData(JSON.parse(cachedRaw));
+     }catch{
+      cachedData=null;
+     }
+
+     if(!cachedData){
+      setSession({
+       status:'loadError',
+       message:'ข้อมูลสำรองของบัญชีนี้มีปัญหา ระบบหยุดไว้ก่อนเพื่อป้องกันข้อมูลสูญหาย'
+      });
+      return;
+     }
+
+     // ยังไม่ทราบเวอร์ชัน Cloud จึงห้ามอัปโหลดข้อมูลเดิมอัตโนมัติ
+     setSession({
+      status:'ready',
+      uid:user.uid,
+      data:cachedData,
+      cloudVersion:0,
+      syncOnMount:false
+     });
+     return;
+    }
+
+    if(legacyRaw){
+     let legacyData:AppData|null=null;
+
+     try{
+      legacyData=parseAppData(JSON.parse(legacyRaw));
+     }catch{
+      legacyData=null;
+     }
+
+     if(!legacyData){
+      setSession({
+       status:'loadError',
+       message:'พบข้อมูลเดิมในเครื่อง แต่ข้อมูลไม่สมบูรณ์ กรุณาตรวจสอบไฟล์กู้คืนก่อนดำเนินการ'
+      });
+      return;
+     }
+
+     setSession({
+      status:'migration',
+      uid:user.uid,
+      data:legacyData,
+      source:'legacy'
+     });
+     return;
+    }
+
+    // ไม่มีข้อมูลสำรอง เปิดแอปด้วยข้อมูลว่างโดยไม่อัปโหลดอัตโนมัติ
+    setSession({
+     status:'ready',
+     uid:user.uid,
+     data:defaultData(),
+     cloudVersion:0,
+     syncOnMount:false
+    });
+   }
+  },()=>{
+   if(active)setSession({status:'signedOut'});
+  });
+
+  return ()=>{
+   active=false;
+   unsubscribe();
+  };
+ },[]);
+
+ if(session.status==='checking'){
+  return <main className="auth-page"><section className="auth-card">
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <p>กำลังตรวจสอบบัญชีของคุณ...</p></div>
+  </section></main>;
+ }
+
+ if(session.status==='signedOut'){
+  return <AuthScreen/>;
+ }
+
+ if(session.status==='loadError'){
+  return <main className="auth-page"><section className="auth-card">
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <p>ไม่สามารถโหลดข้อมูลได้</p></div>
+   <div className="auth-heading"><p>{session.message}</p></div>
+   <button className="auth-submit" type="button" onClick={()=>window.location.reload()}>
+    ลองอีกครั้ง
+   </button>
+  </section></main>;
+ }
+
+ if(session.status==='migration'){
+  return <main className="auth-page"><section className="auth-card">
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <p>เตรียมข้อมูลสำหรับบัญชีใหม่</p></div>
+   <div className="auth-heading">
+    <h2>พบข้อมูลเดิมในเครื่อง</h2>
+    <p>
+     {session.source==='cache'
+      ?'พบข้อมูลที่เคยบันทึกไว้ในบัญชีนี้ แต่ยังไม่มีข้อมูลบน Cloud'
+      :'พบข้อมูลเดิมในเครื่อง คุณต้องการนำข้อมูลนี้มาใช้กับบัญชีนี้หรือไม่?'}
+     {' '}ข้อมูลเดิมจะไม่ถูกลบออกจากเครื่อง
+    </p>
+   </div>
+   <button className="auth-submit" type="button"
+    onClick={()=>setSession({status:'ready',uid:session.uid,data:session.data,cloudVersion:0,syncOnMount:true})}>
+    นำเข้าข้อมูลเดิม
+   </button>
+   <button className="auth-google" type="button"
+    onClick={()=>setSession({status:'ready',uid:session.uid,data:defaultData(),cloudVersion:0,syncOnMount:true})}>
+    เริ่มต้นใช้งานด้วยข้อมูลว่าง
+   </button>
+  </section></main>;
+ }
+
+ return <MoneyApp key={session.uid} uid={session.uid} initialData={session.data} cloudVersion={session.cloudVersion} syncOnMount={session.syncOnMount}/>;
+}
+
+function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initialData:AppData;cloudVersion:number;syncOnMount:boolean}){
+ const userKey=`${KEY}:${uid}`;
+ const [data,setData]=useState<AppData>(initialData);
+ const [syncStatus,setSyncStatus]=useState<'synced'|'syncing'|'conflict'|'error'>('synced');
+ const [onlineRevision,setOnlineRevision]=useState(0);
+ const [syncMessage,setSyncMessage]=useState('ข้อมูลอยู่ในเครื่อง');
+ const cloudVersionRef=useRef(cloudVersion);
+ const syncQueue=useRef<Promise<void>>(Promise.resolve());
+ const syncBlocked=useRef(false);
+ const clientIdRef=useRef(crypto.randomUUID());
+ const latestDataRef=useRef(initialData);
+ latestDataRef.current=data;
+ const lastLocalPayloadRef=useRef(JSON.stringify(initialData));
+ const localPendingRef=useRef(false);
+ const applyingRemoteRef=useRef(false);
+ const [appDialog,setAppDialog]=useState<AppDialog|null>(null);
+ const [conflictOpen,setConflictOpen]=useState(false);
+ const [conflictBusy,setConflictBusy]=useState(false);
+ const showAlert=(message:string,title='แจ้งเตือน')=>setAppDialog({title,message,kind:'alert',confirmText:'ตกลง'});
+ const showConfirm=(message:string,onConfirm:()=>void,title='ยืนยันการดำเนินการ',confirmText='ยืนยัน',danger=false)=>setAppDialog({title,message,kind:'confirm',confirmText,danger,onConfirm});
+
+ const resolveConflict=async(choice:'local'|'cloud')=>{
+  if(conflictBusy)return;
+
+  if(!navigator.onLine){
+   setSyncMessage('ขณะนี้ออฟไลน์ กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนแก้ไข Conflict');
+   return;
+  }
+
+  setConflictBusy(true);
+
+  try{
+   await syncQueue.current;
+
+   const cloudRef=doc(db,'users',uid,'appData','main');
+   const snapshot=await getDocFromServer(cloudRef);
+
+   let remoteVersion=0;
+   let remoteData:AppData=defaultData();
+   let remoteRaw:any=null;
+
+   if(snapshot.exists()){
+    remoteRaw=snapshot.data();
+    remoteVersion=Number(remoteRaw.version);
+
+    if(!Number.isSafeInteger(remoteVersion)||remoteVersion<1){
+     throw new Error('เวอร์ชันข้อมูล Cloud ไม่ถูกต้อง');
+    }
+
+    const parsed=parseAppData(remoteRaw.data);
+    if(!parsed)throw new Error('ข้อมูลบน Cloud ไม่ผ่านการตรวจสอบ');
+    remoteData=parsed;
+   }
+
+   const localData=latestDataRef.current;
+   const backup={
+    backupVersion:1,
+    type:'malimoney-conflict-backup',
+    uid,
+    savedAt:new Date().toISOString(),
+    local:localData,
+    cloud:remoteData,
+    cloudVersion:remoteVersion
+   };
+
+   // ต้องสำรองข้อมูลทั้งสองฝั่งให้สำเร็จก่อนดำเนินการ
+   localStorage.setItem(userKey+'.conflict-backup',JSON.stringify(backup));
+
+   if(choice==='cloud'){
+    cloudVersionRef.current=remoteVersion;
+    lastLocalPayloadRef.current=JSON.stringify(remoteData);
+    localPendingRef.current=false;
+    syncBlocked.current=false;
+    applyingRemoteRef.current=true;
+
+    setData(remoteData);
+    setSyncStatus('synced');
+    setSyncMessage('เลือกใช้ข้อมูลจาก Cloud แล้ว และสำรองข้อมูลทั้งสองฝั่งไว้ในเครื่อง');
+    setConflictOpen(false);
+    return;
+   }
+
+   const localPayload=JSON.stringify(localData);
+
+   const nextVersion=await runTransaction(db,async transaction=>{
+    const current=await transaction.get(cloudRef);
+
+    // ตรวจว่า Cloud ยังเป็นเวอร์ชันเดิมที่ผู้ใช้เห็นตอนตัดสินใจ
+    if(remoteRaw===null){
+     if(current.exists())throw new Error('MALI_SYNC_CONFLICT');
+    }else{
+     if(!current.exists())throw new Error('MALI_SYNC_CONFLICT');
+
+     const latest=current.data();
+     if(Number(latest.version)!==remoteVersion
+        ||JSON.stringify(latest.data)!==JSON.stringify(remoteRaw.data)){
+      throw new Error('MALI_SYNC_CONFLICT');
+     }
+    }
+
+    const version=remoteVersion+1;
+
+    transaction.set(cloudRef,{
+     data:JSON.parse(localPayload),
+     version,
+     clientId:clientIdRef.current,
+     updatedAt:serverTimestamp()
+    });
+
+    return version;
+   });
+
+   cloudVersionRef.current=nextVersion;
+   lastLocalPayloadRef.current=localPayload;
+   localPendingRef.current=false;
+   syncBlocked.current=false;
+   applyingRemoteRef.current=false;
+
+   setSyncStatus('synced');
+   setSyncMessage('นำข้อมูลจากอุปกรณ์นี้ขึ้น Cloud แล้ว และสำรองข้อมูลทั้งสองฝั่งไว้ในเครื่อง');
+   setConflictOpen(false);
+
+  }catch(error){
+   console.error('Conflict resolution error:',error);
+
+   if(error instanceof Error&&error.message==='MALI_SYNC_CONFLICT'){
+    syncBlocked.current=true;
+    setSyncStatus('conflict');
+    setSyncMessage('ข้อมูล Cloud เปลี่ยนอีกครั้งระหว่างดำเนินการ กรุณาตรวจสอบและเลือกใหม่');
+    setConflictOpen(true);
+   }else{
+    syncBlocked.current=true;
+    setSyncStatus('conflict');
+    setSyncMessage(
+     error instanceof Error
+      ?'แก้ไข Conflict ไม่สำเร็จ: '+error.message
+      :'แก้ไข Conflict ไม่สำเร็จ กรุณาลองอีกครั้ง'
+    );
+    setConflictOpen(true);
+   }
+  }finally{
+   setConflictBusy(false);
+  }
+ };
  const [backupMessage,setBackupMessage]=useState('');
  const [hasRecovery,setHasRecovery]=useState(()=>{
-  try{return !!localStorage.getItem(KEY+'.recovery')}catch{return false}
- });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>('CNY');const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'report'>('calendar');const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>('THB');const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
+  try{return !!localStorage.getItem(userKey+'.recovery')}catch{return false}
+ });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>('CNY');const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'report'|'manage'|'account'>('calendar');const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>('THB');const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
  const [walletDrawerOpen,setWalletDrawerOpen]=useState(false);
  const [walletDraftCurrency,setWalletDraftCurrency]=useState<Currency>('CNY');
  const [walletName,setWalletName]=useState('');
@@ -80,14 +527,218 @@ export default function App(){
  const [budgetCategory,setBudgetCategory]=useState(categoryMap.expense[0].name);
  const [budgetAccordionOpen,setBudgetAccordionOpen]=useState(false);
  const [budgetAmount,setBudgetAmount]=useState('');
+ const [recTitle,setRecTitle]=useState('');
+ const [recAmount,setRecAmount]=useState('');
+ const [recKind,setRecKind]=useState<'income'|'expense'>('expense');
+ const [recCategory,setRecCategory]=useState('อาหาร');
+ const [recWalletId,setRecWalletId]=useState('');
+ const [manageAccordionOpen,setManageAccordionOpen]=useState<'category'|'wallet'|'frequency'|null>(null);
+ const [recFrequency,setRecFrequency]=useState<'daily'|'weekly'|'monthly'>('monthly');
+ const [recDate,setRecDate]=useState(today());
+ const [recDatePickerOpen,setRecDatePickerOpen]=useState(false);
+ const [recCalendarMonth,setRecCalendarMonth]=useState(today().slice(0,7));
+ const [goalName,setGoalName]=useState('');
+ const [goalTarget,setGoalTarget]=useState('');
+ const [goalCurrency,setGoalCurrency]=useState<Currency>('CNY');
+ const [goalAdd,setGoalAdd]=useState<Record<string,string>>({});
+ // ตรวจจับการกลับมาออนไลน์ เพื่อให้ลองซิงก์ข้อมูลที่ค้างอีกครั้ง
+ useEffect(()=>{
+  const handleOnline=()=>{
+   setOnlineRevision(value=>value+1);
+   if(localPendingRef.current){
+    setSyncStatus('syncing');
+    setSyncMessage('กลับมาออนไลน์แล้ว กำลังลองซิงก์ข้อมูลอีกครั้ง...');
+   }
+  };
+
+  const handleOffline=()=>{
+   if(localPendingRef.current){
+    setSyncStatus('error');
+    setSyncMessage('ออฟไลน์อยู่ ข้อมูลยังบันทึกในเครื่องและจะลองซิงก์เมื่อกลับมาออนไลน์');
+   }
+  };
+
+  window.addEventListener('online',handleOnline);
+  window.addEventListener('offline',handleOffline);
+
+  return ()=>{
+   window.removeEventListener('online',handleOnline);
+   window.removeEventListener('offline',handleOffline);
+  };
+ },[]);
+
+ // บันทึก LocalStorage เป็นข้อมูลสำรองเสมอ
  useEffect(()=>{
   try{
-   localStorage.setItem(KEY,JSON.stringify(data));
+   localStorage.setItem(userKey,JSON.stringify(data));
    setStorageMessage('');
   }catch{
    setStorageMessage('บันทึกข้อมูลไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม กรุณาสำรองข้อมูล');
   }
- },[data]);
+ },[data,userKey]);
+
+ // รับการเปลี่ยนแปลงจาก Firestore แบบเรียลไทม์
+ useEffect(()=>{
+  const cloudRef=doc(db,'users',uid,'appData','main');
+
+  const unsubscribe=onSnapshot(cloudRef,snapshot=>{
+   if(!snapshot.exists()){
+    setSyncMessage('เชื่อมต่อ Cloud แล้ว · รอการบันทึกข้อมูลครั้งแรก');
+    return;
+   }
+
+   const remote=snapshot.data();
+   const remoteVersion=Number(remote.version);
+
+   if(!Number.isSafeInteger(remoteVersion)||remoteVersion<1){
+    syncBlocked.current=true;
+    setSyncStatus('error');
+    setSyncMessage('เวอร์ชันข้อมูล Cloud ไม่ถูกต้อง ระบบหยุดรับข้อมูลเพื่อความปลอดภัย');
+    return;
+   }
+
+   // ข้อมูลที่อุปกรณ์นี้เป็นผู้ส่งเอง ไม่ต้องนำกลับมาโหลดซ้ำ
+   if(remote.clientId===clientIdRef.current){
+    cloudVersionRef.current=Math.max(cloudVersionRef.current,remoteVersion);
+    return;
+   }
+
+   // ข้อมูลเก่าหรือเวอร์ชันที่เครื่องนี้ทราบแล้ว
+   if(remoteVersion<=cloudVersionRef.current)return;
+
+   // มีการแก้ไขในเครื่องที่ยังไม่ได้บันทึก ห้ามเขียนทับ
+   if(localPendingRef.current){
+    syncBlocked.current=true;
+    setSyncStatus('conflict');
+    setSyncMessage('มีการเปลี่ยนแปลงจากอุปกรณ์อื่น ขณะที่เครื่องนี้มีข้อมูลที่ยังไม่ได้ซิงก์ ข้อมูลในเครื่องยังคงอยู่');
+    setConflictOpen(true);
+    return;
+   }
+
+   const remoteData=parseAppData(remote.data);
+
+   if(!remoteData){
+    syncBlocked.current=true;
+    setSyncStatus('error');
+    setSyncMessage('ข้อมูลที่ได้รับจาก Cloud ไม่ถูกต้อง ระบบเก็บข้อมูลในเครื่องไว้ก่อน');
+    return;
+   }
+
+   // ป้องกัน Sync Effect ส่งข้อมูลที่เพิ่งรับกลับขึ้นไปอีกครั้ง
+   const remotePayload=JSON.stringify(remoteData);
+   applyingRemoteRef.current=true;
+   cloudVersionRef.current=remoteVersion;
+   lastLocalPayloadRef.current=remotePayload;
+   localPendingRef.current=false;
+
+   setData(remoteData);
+   setSyncStatus('synced');
+   setSyncMessage('รับข้อมูลล่าสุดจาก Cloud แล้ว');
+
+  },error=>{
+   console.error('Firestore realtime listener error:',error);
+   setSyncStatus('error');
+   setSyncMessage('การเชื่อมต่อ Cloud ขัดข้อง ข้อมูลที่บันทึกในเครื่องยังคงอยู่');
+  });
+
+  return ()=>unsubscribe();
+ },[uid]);
+
+ // ซิงก์ Cloud หลังข้อมูลเปลี่ยน และหลังผู้ใช้ยืนยันการนำเข้าข้อมูล
+ useEffect(()=>{
+  const payload=JSON.stringify(data);
+
+  // รับข้อมูลจาก Cloud แล้ว ไม่ต้องส่งกลับซ้ำ
+  if(applyingRemoteRef.current){
+   applyingRemoteRef.current=false;
+   localPendingRef.current=false;
+   lastLocalPayloadRef.current=payload;
+   return;
+  }
+
+  // ไม่อัปโหลดข้อมูลเริ่มต้นโดยอัตโนมัติ
+  if(!syncOnMount && payload===lastLocalPayloadRef.current)return;
+  if(syncBlocked.current)return;
+
+  localPendingRef.current=true;
+
+  const timer=window.setTimeout(()=>{
+   const byteSize=new TextEncoder().encode(payload).length;
+
+   if(byteSize>900*1024){
+    setSyncStatus('error');
+    setSyncMessage('ข้อมูลมีขนาดเกิน 900 KB กรุณาส่งออกไฟล์สำรองและลดขนาดข้อมูล');
+    return;
+   }
+
+   setSyncStatus('syncing');
+   setSyncMessage('กำลังบันทึกข้อมูลบน Cloud...');
+
+   syncQueue.current=syncQueue.current.then(async()=>{
+    if(syncBlocked.current)return;
+
+    try{
+     const expectedVersion=cloudVersionRef.current;
+     const cloudRef=doc(db,'users',uid,'appData','main');
+     const nextVersion=await runTransaction(db,async transaction=>{
+      const snapshot=await transaction.get(cloudRef);
+
+      if(snapshot.exists()){
+       const remote=snapshot.data();
+       const remoteVersion=Math.max(1,Number(remote.version)||1);
+
+       // ตรวจว่าการเขียนครั้งก่อนจากอุปกรณ์เดียวกันสำเร็จแล้วหรือไม่
+       if(remoteVersion===expectedVersion+1
+          && remote.clientId===clientIdRef.current
+          && JSON.stringify(remote.data)===payload){
+        return remoteVersion;
+       }
+
+       if(remoteVersion!==expectedVersion){
+        throw new Error('MALI_SYNC_CONFLICT');
+       }
+      }else if(expectedVersion!==0){
+       throw new Error('MALI_SYNC_CONFLICT');
+      }
+
+      transaction.set(cloudRef,{
+       data:JSON.parse(payload),
+       version:expectedVersion+1,
+       clientId:clientIdRef.current,
+       updatedAt:serverTimestamp()
+      });
+
+      return expectedVersion+1;
+     });
+
+     cloudVersionRef.current=nextVersion;
+
+     // ถ้ามีการแก้ข้อมูลใหม่ระหว่างรอ Transaction ให้คงสถานะ pending
+     if(JSON.stringify(latestDataRef.current)===payload){
+      lastLocalPayloadRef.current=payload;
+      localPendingRef.current=false;
+      setSyncStatus('synced');
+      setSyncMessage('บันทึกบน Cloud แล้ว');
+     }
+
+    }catch(error){
+     console.error('Firestore sync error:',error);
+
+     if(error instanceof Error && error.message==='MALI_SYNC_CONFLICT'){
+      syncBlocked.current=true;
+      setSyncStatus('conflict');
+      setSyncMessage('ข้อมูลบน Cloud ถูกแก้ไขจากอุปกรณ์อื่น ข้อมูลในเครื่องยังคงอยู่และหยุดซิงก์เพื่อป้องกันการเขียนทับ');
+      setConflictOpen(true);
+     }else{
+      setSyncStatus('error');
+      setSyncMessage('ซิงก์ไม่สำเร็จ ข้อมูลยังเก็บอยู่ในเครื่อง กรุณาตรวจสอบอินเทอร์เน็ตและสิทธิ์ Firestore');
+     }
+    }
+   });
+  },700);
+
+  return ()=>window.clearTimeout(timer);
+ },[data,initialData,syncOnMount,uid,onlineRevision]);
  useEffect(()=>{
   if(!walletDrawerOpen&&!walletDetailId)return;
   const viewport=window.visualViewport;
@@ -181,8 +832,8 @@ export default function App(){
  const saveWallet=()=>{
   const name=walletName.trim();
   const amount=Number(walletOpeningBalance);
-  if(!name){alert('กรุณากรอกชื่อกระเป๋า');return}
-  if(!Number.isFinite(amount)||amount<0){alert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
+  if(!name){showAlert('กรุณากรอกชื่อกระเป๋า');return}
+  if(!Number.isFinite(amount)||amount<0){showAlert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
   setData(d=>({...d,wallets:[...d.wallets,{id:crypto.randomUUID(),name,currency:walletDraftCurrency,openingBalance:amount,note:walletNote.trim()}]}));
   setWalletDrawerOpen(false);
  };
@@ -198,23 +849,24 @@ export default function App(){
   const name=walletName.trim();
   const amount=Number(walletOpeningBalance);
   if(!walletDetailId)return;
-  if(!name){alert('กรุณากรอกชื่อกระเป๋า');return}
-  if(!Number.isFinite(amount)||amount<0){alert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
+  if(!name){showAlert('กรุณากรอกชื่อกระเป๋า');return}
+  if(!Number.isFinite(amount)||amount<0){showAlert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
   setData(d=>({...d,wallets:d.wallets.map(w=>w.id===walletDetailId?{...w,name,openingBalance:amount,note:walletNote.trim()}:w)}));
   setWalletEditMode(false);
  };
  const deleteWallet=()=>{
   if(!walletDetailId)return;
-  if(!confirm('ลบกระเป๋านี้หรือไม่? รายการโอนที่เกี่ยวข้องจะถูกลบด้วย'))return;
-  setData(d=>({...d,wallets:d.wallets.filter(w=>w.id!==walletDetailId),entries:d.entries.filter(e=>e.kind!=='transfer'||(e.walletId!==walletDetailId&&e.transferToWalletId!==walletDetailId)).map(e=>e.walletId===walletDetailId?{...e,walletId:undefined}:e)}));
-  setWalletDetailId(null);
-  setWalletEditMode(false);
+  showConfirm('ลบกระเป๋านี้หรือไม่? รายการโอนที่เกี่ยวข้องจะถูกลบด้วย',()=>{
+   setData(d=>({...d,wallets:d.wallets.filter(w=>w.id!==walletDetailId),entries:d.entries.filter(e=>e.kind!=='transfer'||(e.walletId!==walletDetailId&&e.transferToWalletId!==walletDetailId)).map(e=>e.walletId===walletDetailId?{...e,walletId:undefined}:e)}));
+   setWalletDetailId(null);
+   setWalletEditMode(false);
+  },'ลบกระเป๋า','ลบกระเป๋า',true);
  };
  const save=(e:Entry)=>{setData(d=>({...d,entries:editing?d.entries.map(x=>x.id===e.id?e:x):[e,...d.entries]}));setModal(false);setEditing(null)};
  const remove=(id:string)=>setDeleteEntryId(id);
  const saveBudget=()=>{
   const amount=Number(budgetAmount);
-  if(!Number.isFinite(amount)||amount<=0){alert('กรุณากรอกงบประมาณมากกว่า 0');return}
+  if(!Number.isFinite(amount)||amount<=0){showAlert('กรุณากรอกงบประมาณมากกว่า 0');return}
   setData(d=>{
    const existing=d.budgets.filter(b=>!(b.month===month&&b.currency===currency&&b.category===budgetCategory));
    return {...d,budgets:[...existing,{month,currency,category:budgetCategory,amount}]};
@@ -222,12 +874,53 @@ export default function App(){
   setBudgetAmount('');
  };
  const removeBudget=(category:string)=>{
-  if(!confirm(`ลบงบประมาณหมวด${category}ของเดือนนี้หรือไม่?`))return;
-  setData(d=>({...d,budgets:d.budgets.filter(b=>!(b.month===month&&b.currency===currency&&b.category===category))}));
+  showConfirm(`ลบงบประมาณหมวด${category}ของเดือนนี้หรือไม่?`,()=>{
+   setData(d=>({...d,budgets:d.budgets.filter(b=>!(b.month===month&&b.currency===currency&&b.category===category))}));
+  },'ลบงบประมาณ','ลบงบประมาณ',true);
+ };
+ const saveRecurring=()=>{
+  const amount=Number(recAmount);
+  const wallet=data.wallets.find(w=>w.id===recWalletId)||data.wallets.find(w=>w.currency===currency);
+  if(!recTitle.trim()||!Number.isFinite(amount)||amount<=0||!wallet){showAlert('กรุณากรอกชื่อ จำนวนเงิน และเลือกกระเป๋าที่ถูกต้อง');return}
+  if(wallet.currency!==currency){showAlert('กรุณาเลือกกระเป๋าที่ตรงกับสกุลเงินปัจจุบัน');return}
+  const item:Recurring={id:crypto.randomUUID(),title:recTitle.trim(),amount,currency:wallet.currency,kind:recKind,category:recCategory,walletId:wallet.id,frequency:recFrequency,nextDate:recDate};
+  setData(d=>({...d,recurring:[...d.recurring,item]}));
+  setRecTitle('');setRecAmount('');
+ };
+ const completeRecurring=(item:Recurring)=>{
+  const next=new Date(item.nextDate+'T12:00:00');
+  if(item.frequency==='daily')next.setDate(next.getDate()+1);
+  if(item.frequency==='weekly')next.setDate(next.getDate()+7);
+  if(item.frequency==='monthly')next.setMonth(next.getMonth()+1);
+  const nextDate=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-${String(next.getDate()).padStart(2,'0')}`;
+  const entry:Entry={id:crypto.randomUUID(),title:item.title,amount:item.amount,currency:item.currency,kind:item.kind,category:item.category,date:item.nextDate,walletId:item.walletId};
+  setData(d=>({...d,entries:[entry,...d.entries],recurring:d.recurring.map(r=>r.id===item.id?{...r,nextDate}:r)}));
+ };
+ const removeRecurring=(id:string)=>{
+  showConfirm('ลบรายการประจำนี้หรือไม่?',()=>{
+   setData(d=>({...d,recurring:d.recurring.filter(r=>r.id!==id)}));
+  },'ลบรายการประจำ','ลบรายการ',true);
+ };
+ const saveGoal=()=>{
+  const target=Number(goalTarget);
+  if(!goalName.trim()||!Number.isFinite(target)||target<=0){showAlert('กรุณากรอกชื่อเป้าหมายและยอดเงินให้ถูกต้อง');return}
+  setData(d=>({...d,savingsGoals:[...d.savingsGoals,{id:crypto.randomUUID(),name:goalName.trim(),target,saved:0,currency:goalCurrency}]}));
+  setGoalName('');setGoalTarget('');
+ };
+ const addGoalSavings=(id:string)=>{
+  const amount=Number(goalAdd[id]);
+  if(!Number.isFinite(amount)||amount<=0){showAlert('กรุณากรอกยอดเงินที่ต้องการเพิ่ม');return}
+  setData(d=>({...d,savingsGoals:d.savingsGoals.map(g=>g.id===id?{...g,saved:g.saved+amount}:g)}));
+  setGoalAdd(v=>({...v,[id]:''}));
+ };
+ const removeGoal=(id:string)=>{
+  showConfirm('ลบเป้าหมายการออมนี้หรือไม่?',()=>{
+   setData(d=>({...d,savingsGoals:d.savingsGoals.filter(g=>g.id!==id)}));
+  },'ลบเป้าหมายการออม','ลบเป้าหมาย',true);
  };
  const exportRecovery=()=>{
   try{
-   const raw=localStorage.getItem(KEY+'.recovery');
+   const raw=localStorage.getItem(userKey+'.recovery');
    if(!raw){
     setHasRecovery(false);
     setBackupMessage('ไม่พบข้อมูลกู้คืนในเครื่อง');
@@ -286,12 +979,15 @@ export default function App(){
    });
    const validOpening=backup.opening&&Number.isFinite(backup.opening.CNY)&&backup.opening.CNY>=0&&Number.isFinite(backup.opening.THB)&&backup.opening.THB>=0;
    const validBudgets=backup.budgets===undefined||(Array.isArray(backup.budgets)&&backup.budgets.every(validBudget));
-   if(!validWallets||!validEntries||!validOpening||!validBudgets)throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
-   if(!window.confirm('การนำเข้าจะเขียนทับข้อมูลปัจจุบันทั้งหมด\\nต้องการดำเนินการต่อหรือไม่?'))return;
-   setData({entries:backup.entries,opening:backup.opening,wallets:backup.wallets,budgets:backup.budgets||[]});
-   setBackupMessage('นำเข้าข้อมูลสำเร็จ');
+   const recurringValid=backup.recurring===undefined||(Array.isArray(backup.recurring)&&backup.recurring.every(validRecurring)&&backup.recurring.every((r:Recurring)=>walletIds.has(r.walletId)));
+   const validSavingsGoals=backup.savingsGoals===undefined||(Array.isArray(backup.savingsGoals)&&backup.savingsGoals.every(validSavingsGoal));
+   if(!validWallets||!validEntries||!validOpening||!validBudgets||!recurringValid||!validSavingsGoals)throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+   showConfirm('การนำเข้าจะเขียนทับข้อมูลปัจจุบันทั้งหมด ต้องการดำเนินการต่อหรือไม่?',()=>{
+    setData({entries:backup.entries,opening:backup.opening,wallets:backup.wallets,budgets:backup.budgets||[],recurring:backup.recurring||[],savingsGoals:backup.savingsGoals||[]});
+    setBackupMessage('นำเข้าข้อมูลสำเร็จ');
+   },'ยืนยันนำเข้าข้อมูล','นำเข้าข้อมูล',true);
   }catch{
-   window.alert('ไม่สามารถนำเข้าไฟล์นี้ได้ กรุณาเลือกไฟล์สำรองข้อมูลของ Mali Money');
+   showAlert('ไม่สามารถนำเข้าไฟล์นี้ได้ กรุณาเลือกไฟล์สำรองข้อมูลของ Malimoney','นำเข้าข้อมูลไม่สำเร็จ');
    setBackupMessage('นำเข้าข้อมูลไม่สำเร็จ');
   }finally{
    event.target.value='';
@@ -300,10 +996,10 @@ export default function App(){
  const changeMonth=(step:number)=>{const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+step,1);const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;setMonth(v);setSelected(v+'-01')};
  const dayTotals=(day:number)=>{const date=`${month}-${String(day).padStart(2,'0')}`;const es=entries.filter(e=>e.date===date);return {income:es.filter(e=>e.kind==='income').reduce((s,e)=>s+e.amount,0),expense:es.filter(e=>e.kind==='expense').reduce((s,e)=>s+e.amount,0)}};
  return <div className="app">
-
-  <nav className="tabs"><button className={page==='calendar'?'chosen':''} onClick={()=>setPage('calendar')}>ภาพรวม</button><button className={page==='list'?'chosen':''} onClick={()=>setPage('list')}>ธุรกรรม</button><button className={page==='report'?'chosen':''} onClick={()=>setPage('report')}>สรุปผล</button></nav>
+  <nav className="tabs"><button className={page==='calendar'?'chosen':''} onClick={()=>setPage('calendar')}>ภาพรวม</button><button className={page==='list'?'chosen':''} onClick={()=>setPage('list')}>ธุรกรรม</button><button className={page==='report'?'chosen':''} onClick={()=>setPage('report')}>สรุปผล</button><button className={page==='manage'?'chosen':''} onClick={()=>setPage('manage')}>จัดการเงิน</button><button className={page==='account'?'chosen':''} onClick={()=>setPage('account')}>บัญชี</button></nav>
   {storageMessage&&<div role="alert" className="storage-warning">{storageMessage}</div>}
   <main className="page-wrap">
+{page!=='account'&&(
    <section className="month-head month-tabs-head">
     <div className="month-tabs-area">
      <div className="month-tabs-year">
@@ -328,6 +1024,32 @@ export default function App(){
      </div>}
     </div></div>
    </section>
+)}
+   {page==='account'&&<section className="account-page">
+    <div className="account-profile">
+     <div className="account-avatar">M</div>
+     <div>
+      <small>บัญชีที่กำลังใช้งาน</small>
+      <strong>{auth.currentUser?.email||'บัญชีของฉัน'}</strong>
+     </div>
+    </div>
+    <div className="account-info">
+     <span>สถานะ Cloud Sync</span>
+     <strong className={`sync-status ${syncStatus}`}>
+      {syncStatus==='synced'?'ซิงก์แล้ว':syncStatus==='syncing'?'กำลังซิงก์':syncStatus==='conflict'?'พบข้อมูลขัดแย้ง':'ซิงก์ไม่สำเร็จ'}
+     </strong>
+    </div>
+    <p className={`sync-message ${syncStatus}`}>{syncMessage}</p>
+    {syncStatus==='conflict'&&<button
+     type="button"
+     className="conflict-open-btn"
+     onClick={()=>setConflictOpen(true)}
+    >ตรวจสอบและแก้ไขข้อมูลที่ขัดแย้ง</button>}
+    <button type="button" className="account-signout" onClick={()=>{void signOut(auth)}}>
+     ออกจากระบบ
+    </button>
+   </section>}
+
    {page==='calendar'&&<><section className="calendar-card">
 <div className="calendar-summary">
   <div className="calendar-stat"><small>รายจ่ายรวม</small><b className="expense">-{fmt(expense,currency)}</b></div>
@@ -418,6 +1140,147 @@ export default function App(){
       </div>;
      })}
    </section>}
+   {page==='manage'&&<section className="phase5-page">
+    <section className="phase5-card">
+     <h2>รายการประจำ</h2>
+     <p>ตั้งรายการที่เกิดซ้ำ แล้วกดยืนยันเมื่อถึงกำหนดเพื่อเพิ่มลงธุรกรรม</p>
+     <div className="phase5-form">
+      <input value={recTitle} onChange={e=>setRecTitle(e.target.value)} placeholder="ชื่อรายการ เช่น ค่าโทรศัพท์"/>
+      <div className="phase5-row">
+       <button type="button" className={recKind==='expense'?'active':''} onClick={()=>setRecKind('expense')}>รายจ่าย</button>
+       <button type="button" className={recKind==='income'?'active':''} onClick={()=>setRecKind('income')}>รายรับ</button>
+      </div>
+      <input type="number" min="0" value={recAmount} onChange={e=>setRecAmount(e.target.value)} placeholder="จำนวนเงิน"/>
+      <div className="phase5-row phase5-selector-row">
+       <label>หมวดหมู่</label>
+       <div className={`entry-wallet-accordion phase5-accordion ${manageAccordionOpen==='category'?'expanded':''}`}>
+        <button type="button" className="capsule-option" onClick={()=>setManageAccordionOpen(v=>v==='category'?null:'category')}>
+         <span>{categoryMap[recKind].some(c=>c.name===recCategory)?recCategory:(categoryMap[recKind][0]?.name||'เลือกหมวดหมู่')}</span>
+         <ChevronDown size={15} className="entry-wallet-chevron"/>
+        </button>
+        {manageAccordionOpen==='category'&&<div className="entry-wallet-options">
+         {categoryMap[recKind].map(c=><button type="button" key={c.name} className={`entry-wallet-option ${recCategory===c.name?'active':''}`} onClick={()=>{setRecCategory(c.name);setManageAccordionOpen(null)}}>
+          <b>{c.name}</b>{recCategory===c.name&&<Check size={16}/>}
+         </button>)}
+        </div>}
+       </div>
+      </div>
+      <div className="phase5-row phase5-selector-row">
+       <label>กระเป๋า</label>
+       <div className={`entry-wallet-accordion phase5-accordion ${manageAccordionOpen==='wallet'?'expanded':''}`}>
+        <button type="button" className="capsule-option" onClick={()=>setManageAccordionOpen(v=>v==='wallet'?null:'wallet')}>
+         <span>{data.wallets.find(w=>w.id===(recWalletId||data.wallets.find(x=>x.currency===currency)?.id))?.name||'เลือกกระเป๋า'}</span>
+         <ChevronDown size={15} className="entry-wallet-chevron"/>
+        </button>
+        {manageAccordionOpen==='wallet'&&<div className="entry-wallet-options">
+         {data.wallets.filter(w=>w.currency===currency).map(w=><button type="button" key={w.id} className={`entry-wallet-option ${(recWalletId||data.wallets.find(x=>x.currency===currency)?.id)===w.id?'active':''}`} onClick={()=>{setRecWalletId(w.id);setManageAccordionOpen(null)}}>
+          <b>{w.name}</b>{(recWalletId||data.wallets.find(x=>x.currency===currency)?.id)===w.id&&<Check size={16}/>}
+         </button>)}
+         {data.wallets.filter(w=>w.currency===currency).length===0&&<div className="entry-wallet-option">ยังไม่มีกระเป๋าสกุลเงินนี้</div>}
+        </div>}
+       </div>
+      </div>
+      <div className="phase5-row phase5-selector-row">
+       <label>ความถี่</label>
+       <div className={`entry-wallet-accordion phase5-accordion ${manageAccordionOpen==='frequency'?'expanded':''}`}>
+        <button type="button" className="capsule-option" onClick={()=>setManageAccordionOpen(v=>v==='frequency'?null:'frequency')}>
+         <span>{recFrequency==='daily'?'ทุกวัน':recFrequency==='weekly'?'ทุกสัปดาห์':'ทุกเดือน'}</span>
+         <ChevronDown size={15} className="entry-wallet-chevron"/>
+        </button>
+        {manageAccordionOpen==='frequency'&&<div className="entry-wallet-options">
+         {[{value:'daily',label:'ทุกวัน'},{value:'weekly',label:'ทุกสัปดาห์'},{value:'monthly',label:'ทุกเดือน'}].map(option=><button type="button" key={option.value} className={`entry-wallet-option ${recFrequency===option.value?'active':''}`} onClick={()=>{setRecFrequency(option.value as Recurring['frequency']);setManageAccordionOpen(null)}}>
+          <b>{option.label}</b>{recFrequency===option.value&&<Check size={16}/>}
+         </button>)}
+        </div>}
+       </div>
+      </div>
+      <div className="phase5-date-field">
+       <label>วันที่เริ่มรายการ</label>
+       <div className="phase5-date-picker">
+        <button type="button" className="phase5-date-trigger" onClick={()=>{
+         setRecCalendarMonth(recDate.slice(0,7));
+         setRecDatePickerOpen(v=>!v);
+        }}>
+         <CalendarDays size={17}/>
+         <span>{new Date(recDate+'T12:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</span>
+         <ChevronDown size={16}/>
+        </button>
+        {recDatePickerOpen&&<div className="phase5-calendar">
+         <div className="phase5-calendar-header">
+          <button type="button" aria-label="เดือนก่อน" onClick={()=>{
+           const [y,m]=recCalendarMonth.split('-').map(Number);
+           const d=new Date(y,m-2,1);
+           setRecCalendarMonth(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+          }}><ChevronLeft size={18}/></button>
+          <strong>{(()=>{
+           const [y,m]=recCalendarMonth.split('-').map(Number);
+           return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+          })()}</strong>
+          <button type="button" aria-label="เดือนถัดไป" onClick={()=>{
+           const [y,m]=recCalendarMonth.split('-').map(Number);
+           const d=new Date(y,m,1);
+           setRecCalendarMonth(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+          }}><ChevronRight size={18}/></button>
+         </div>
+         <div className="phase5-calendar-grid">
+          {['จ','อ','พ','พฤ','ศ','ส','อา'].map((d,i)=><span className="phase5-calendar-weekday" key={i}>{d}</span>)}
+          {(()=>{
+           const [y,m]=recCalendarMonth.split('-').map(Number);
+           const offset=(new Date(y,m-1,1).getDay()+6)%7;
+           const days=new Date(y,m,0).getDate();
+           const count=Math.ceil((offset+days)/7)*7;
+           return Array.from({length:count},(_,i)=>{
+            const day=i-offset+1;
+            if(day<1||day>days)return <span className="phase5-calendar-blank" key={`blank-${i}`}/>;
+            const value=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            return <button type="button" key={value} className={`phase5-calendar-day ${recDate===value?'selected':''} ${today()===value?'today':''}`} onClick={()=>{
+             setRecDate(value);
+             setRecDatePickerOpen(false);
+            }}>{day}</button>;
+           });
+          })()}
+         </div>
+         <div className="phase5-calendar-footer">
+          <button type="button" onClick={()=>{setRecDate(today());setRecCalendarMonth(today().slice(0,7));setRecDatePickerOpen(false)}}>วันนี้</button>
+          <button type="button" className="confirm" onClick={()=>setRecDatePickerOpen(false)}>ปิด</button>
+         </div>
+        </div>}
+       </div>
+      </div>
+      <button type="button" className="phase5-primary" onClick={saveRecurring}>เพิ่มรายการประจำ</button>
+     </div>
+     {data.recurring.length===0?<p className="phase5-empty">ยังไม่มีรายการประจำ</p>:data.recurring.map(r=><div className="phase5-item" key={r.id}>
+      <div><strong>{r.title}</strong><small>{r.category} · {r.frequency==='daily'?'ทุกวัน':r.frequency==='weekly'?'ทุกสัปดาห์':'ทุกเดือน'} · ถึงกำหนด {r.nextDate}</small><b>{fmt(r.amount,r.currency)}</b></div>
+      <div className="phase5-row"><button type="button" onClick={()=>completeRecurring(r)}>ยืนยันเพิ่มธุรกรรม</button><button type="button" onClick={()=>removeRecurring(r.id)}>ลบ</button></div>
+     </div>)}
+    </section>
+    <section className="phase5-card">
+     <h2>เป้าหมายการออม</h2>
+     <p>ยอดออมจะติดตามแยกต่างหาก ไม่หักเงินจากกระเป๋าโดยอัตโนมัติ</p>
+     <div className="phase5-form">
+      <input value={goalName} onChange={e=>setGoalName(e.target.value)} placeholder="ชื่อเป้าหมาย เช่น เงินสำรอง"/>
+      <input type="number" min="0" value={goalTarget} onChange={e=>setGoalTarget(e.target.value)} placeholder="ยอดเงินเป้าหมาย"/>
+      <div className="phase5-row">
+       <button type="button" className={goalCurrency==='CNY'?'active':''} onClick={()=>setGoalCurrency('CNY')}>CNY ¥</button>
+       <button type="button" className={goalCurrency==='THB'?'active':''} onClick={()=>setGoalCurrency('THB')}>THB ฿</button>
+      </div>
+      <button type="button" className="phase5-primary" onClick={saveGoal}>สร้างเป้าหมาย</button>
+     </div>
+     {data.savingsGoals.length===0?<p className="phase5-empty">ยังไม่มีเป้าหมายการออม</p>:data.savingsGoals.map(g=>{
+      const percent=Math.min(100,g.saved/g.target*100);
+      return <div className="phase5-item" key={g.id}>
+       <div><strong>{g.name}</strong><small>{fmt(g.saved,g.currency)} / {fmt(g.target,g.currency)} ({percent.toFixed(1)}%)</small>
+        <div className="phase5-track"><i style={{width:`${percent}%`}}/></div>
+       </div>
+       <div className="phase5-row">
+        <input type="number" min="0" value={goalAdd[g.id]||''} onChange={e=>setGoalAdd(v=>({...v,[g.id]:e.target.value}))} placeholder="เพิ่มยอดออม"/>
+        <button type="button" onClick={()=>addGoalSavings(g.id)}>เพิ่ม</button>
+        <button type="button" onClick={()=>removeGoal(g.id)}>ลบ</button>
+       </div>
+      </div>;
+     })}
+    </section>
+   </section>}
    {page==='report'&&<section className="data-management">
     <h2>จัดการข้อมูล</h2>
     <p>สำรองข้อมูลเก็บไว้ หรือกู้คืนจากไฟล์ที่เคยสำรองไว้</p>
@@ -429,7 +1292,7 @@ export default function App(){
     {backupMessage&&<small className="backup-message">{backupMessage}</small>}
    </section>}
   </main>
-  <div className="fab-wrap"><button className="fab" onClick={()=>openAdd('expense')} aria-label="เพิ่มรายการ"><Plus/></button></div>
+  {page!=='account'&&<div className="fab-wrap"><button className="fab" onClick={()=>openAdd('expense')} aria-label="เพิ่มรายการ"><Plus/></button></div>}
   {walletDrawerOpen&&<div className="wallet-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setWalletDrawerOpen(false)}}>
    <section className="wallet-drawer">
     <div className="wallet-drawer-handle"><span/></div>
@@ -498,7 +1361,56 @@ export default function App(){
     </>}
    </section>
   </div>}
-  {modal&&<EntryModal currency={currency} wallets={data.wallets} initial={editing} kind={kind} onClose={()=>{setModal(false);setEditing(null)}} onSave={save}/>}
+  {modal&&<EntryModal currency={currency} wallets={data.wallets} initial={editing} kind={kind} onClose={()=>{setModal(false);setEditing(null)}} onSave={save} onAlert={showAlert}/>}
+  {conflictOpen&&<div className="conflict-backdrop">
+   <section className="conflict-modal" role="dialog" aria-modal="true" aria-labelledby="conflict-title">
+    <div className="conflict-modal-icon">!</div>
+    <h2 id="conflict-title">พบข้อมูลที่ขัดแย้งกัน</h2>
+    <p className="conflict-description">
+     มีข้อมูลถูกแก้ไขจากมากกว่าหนึ่งอุปกรณ์ กรุณาเลือกชุดข้อมูลที่ต้องการเก็บไว้
+    </p>
+
+    <div className="conflict-choice">
+     <strong>ข้อมูลจาก Cloud</strong>
+     <span>ใช้ข้อมูลล่าสุดที่จัดเก็บบน Cloud แทนข้อมูลในอุปกรณ์นี้</span>
+     <button type="button" disabled={conflictBusy} onClick={()=>void resolveConflict('cloud')}>
+      ใช้ข้อมูลจาก Cloud
+     </button>
+    </div>
+
+    <div className="conflict-choice local">
+     <strong>ข้อมูลในอุปกรณ์นี้</strong>
+     <span>นำข้อมูลในเครื่องนี้ขึ้นไปแทนข้อมูลบน Cloud</span>
+     <button type="button" disabled={conflictBusy} onClick={()=>void resolveConflict('local')}>
+      ใช้ข้อมูลในอุปกรณ์นี้
+     </button>
+    </div>
+
+    <p className="conflict-backup-note">
+     ก่อนเลือก ระบบจะสำรองข้อมูลทั้งสองฝั่งไว้ในอุปกรณ์นี้
+    </p>
+
+    {conflictBusy&&<p className="conflict-working">กำลังตรวจสอบและดำเนินการ กรุณารอสักครู่...</p>}
+
+    <button
+     type="button"
+     className="conflict-later"
+     disabled={conflictBusy}
+     onClick={()=>setConflictOpen(false)}
+    >ไว้ก่อน</button>
+   </section>
+  </div>}
+  {appDialog&&<div className="delete-confirm-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAppDialog(null)}}>
+   <section className="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title">
+    <div className="delete-confirm-icon">{appDialog.danger?<Trash2 size={23}/>:<span style={{fontSize:24,fontWeight:700}}>!</span>}</div>
+    <h2 id="app-dialog-title">{appDialog.title}</h2>
+    <p style={{whiteSpace:'pre-line'}}>{appDialog.message}</p>
+    <div className="delete-confirm-actions" style={{gridTemplateColumns:appDialog.kind==='alert'?'1fr':'1fr 1fr'}}>
+     {appDialog.kind==='confirm'&&<button type="button" className="delete-cancel-btn" onClick={()=>setAppDialog(null)}>ยกเลิก</button>}
+     <button type="button" className="delete-accept-btn" onClick={()=>{const action=appDialog.onConfirm;setAppDialog(null);action?.()}}>{appDialog.confirmText||'ตกลง'}</button>
+    </div>
+   </section>
+  </div>}
   {deleteEntryId&&<div className="delete-confirm-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setDeleteEntryId(null)}}>
    <section className="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
     <div className="delete-confirm-icon"><Trash2 size={23}/></div>
@@ -640,7 +1552,7 @@ function TransactionPage({entries,currency,wallets,month,onEdit,onDelete}:{entri
  </section>;
 }
 
-function EntryModal({currency,wallets,initial,kind,onClose,onSave}:{currency:Currency;wallets:Wallet[];initial:Entry|null;kind:Kind;onClose:()=>void;onSave:(e:Entry)=>void}){
+function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{currency:Currency;wallets:Wallet[];initial:Entry|null;kind:Kind;onClose:()=>void;onSave:(e:Entry)=>void;onAlert:(message:string,title?:string)=>void}){
  useEffect(()=>{
   const body=document.body;
   const html=document.documentElement;
@@ -653,13 +1565,6 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave}:{currency:Cur
   html.style.touchAction='none';
   html.style.overscrollBehavior='none';
 
-  const preventGesture=(event:Event)=>event.preventDefault();
-  const preventMultiTouch=(event:TouchEvent)=>{if(event.touches.length>1)event.preventDefault()};
-  document.addEventListener('gesturestart',preventGesture,{passive:false});
-  document.addEventListener('gesturechange',preventGesture,{passive:false});
-  document.addEventListener('gestureend',preventGesture,{passive:false});
-  document.addEventListener('touchmove',preventMultiTouch,{passive:false});
-
   return ()=>{
    body.style.overflow=oldBody.overflow;
    body.style.touchAction=oldBody.touchAction;
@@ -667,10 +1572,6 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave}:{currency:Cur
    html.style.overflow=oldHtml.overflow;
    html.style.touchAction=oldHtml.touchAction;
    html.style.overscrollBehavior=oldHtml.overscrollBehavior;
-   document.removeEventListener('gesturestart',preventGesture);
-   document.removeEventListener('gesturechange',preventGesture);
-   document.removeEventListener('gestureend',preventGesture);
-   document.removeEventListener('touchmove',preventMultiTouch);
   };
  },[]);
  const initialWalletId=initial?.walletId||wallets.find(w=>w.currency===currency)?.id||wallets[0]?.id||'';
@@ -779,10 +1680,10 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave}:{currency:Cur
   if(n===null||!Number.isFinite(n)||n<=0||!selectedWallet)return;
   if(type==='transfer'){
    const target=wallets.find(w=>w.id===transferToWalletId);
-   if(!target||target.id===selectedWallet.id){alert('กรุณาเลือกกระเป๋าปลายทางที่แตกต่างจากต้นทาง');return}
+   if(!target||target.id===selectedWallet.id){onAlert('กรุณาเลือกกระเป๋าปลายทางที่แตกต่างจากต้นทาง');return}
    const sameCurrency=target.currency===selectedWallet.currency;
    const targetAmount=sameCurrency?n:Number(transferToAmount);
-   if(!sameCurrency&&(!Number.isFinite(targetAmount)||targetAmount<=0)){alert('กรุณากรอกจำนวนเงินที่จะได้รับ');return}
+   if(!sameCurrency&&(!Number.isFinite(targetAmount)||targetAmount<=0)){onAlert('กรุณากรอกจำนวนเงินที่จะได้รับ');return}
    onSave({id:initial?.id||crypto.randomUUID(),title:'โอนเงิน',amount:n,currency:selectedWallet.currency,walletId:selectedWallet.id,kind:'transfer',category:'โอนเงิน',transferToWalletId:target.id,transferToAmount:targetAmount,date,note});
    return;
   }
