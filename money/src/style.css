@@ -2864,3 +2864,617 @@ body,
 #root {
   touch-action: pan-x pan-y;
 }
+
+/* Active navigation tab: underline indicator */
+.tabs button.chosen {
+  position: relative;
+  background: transparent !important;
+  color: #805bbd !important;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+
+.tabs button.chosen::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: #9873d3;
+}
+
+/* Center add action button */
+.tabs button.add-tab {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  background: #9873d3;
+  color: #fff;
+  box-shadow: 0 3px 9px #9873d344;
+}
+
+.tabs button.add-tab:hover {
+  background: #8964c5;
+}
+
+.tabs button.add-tab:active {
+  transform: scale(0.95);
+}
+
+
+/* Bottom navigation icons and labels */
+.tabs button:not(.add-tab) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+.tabs button:not(.add-tab) svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 10px;
+}
+
+/* Reference-inspired navigation capsule */
+.tabs {
+  height: 96px;
+  padding: 10px 12px;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid #f0edf3;
+  border-radius: 999px;
+  box-shadow: 0 5px 18px #59466b12;
+}
+
+.tabs button:not(.add-tab) {
+  height: 72px;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 2px;
+  color: #91899a;
+  background: transparent;
+  border-radius: 18px;
+}
+
+.tabs button:not(.add-tab) svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabs button:nth-child(1) svg { color: #e5b94f; }
+.tabs button:nth-child(2) svg { color: #c59b68; }
+.tabs button:nth-child(4) svg { color: #83b58f; }
+.tabs button:nth-child(5) svg { color: #e9b84f; }
+
+.tabs button.chosen {
+  background: transparent !important;
+  color: #746087 !important;
+  box-shadow: none !important;
+}
+
+.tabs button.chosen::after {
+  bottom: 2px;
+  width: 25px;
+  height: 3px;
+  background: #c9a6f4;
+}
+
+.tabs button.add-tab {
+  width: 130px;
+  height: 56px;
+  flex: 0 0 130px;
+  border-radius: 999px;
+  background: #dec5fb;
+  color: #80659e;
+  box-shadow: none;
+}
+
+.tabs button.add-tab svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.8;
+}
+
+@media (max-width: 430px) {
+  .tabs {
+    height: 88px;
+    padding: 8px 9px;
+    gap: 2px;
+  }
+
+  .tabs button:not(.add-tab) {
+    height: 68px;
+    gap: 5px;
+  }
+
+  .tabs button:not(.add-tab) svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .tabs button:not(.add-tab) span {
+    font-size: 10px;
+  }
+
+  .tabs button.add-tab {
+    width: 88px;
+    height: 52px;
+    flex-basis: 88px;
+  }
+}
+
+
+/* Colorful illustrated navigation icons */
+.tabs button:not(.add-tab) .nav-art {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  stroke: none;
+}
+
+.tabs button:not(.add-tab) .nav-art path,
+.tabs button:not(.add-tab) .nav-art rect,
+.tabs button:not(.add-tab) .nav-art circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.tabs button:not(.add-tab) .nav-art path[stroke],
+.tabs button:not(.add-tab) .nav-art rect[stroke],
+.tabs button:not(.add-tab) .nav-art circle[stroke] {
+  stroke: revert;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 11px;
+}
+
+@media (max-width: 430px) {
+  .tabs button:not(.add-tab) .nav-art {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Compact bottom navigation */
+.tabs {
+  height: 76px;
+  padding: 6px 10px;
+  gap: 3px;
+}
+
+.tabs button:not(.add-tab) {
+  height: 62px;
+  gap: 3px;
+}
+
+.tabs button:not(.add-tab) .nav-art {
+  width: 30px;
+  height: 30px;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 10px;
+}
+
+.tabs button.add-tab {
+  width: 108px;
+  height: 46px;
+  flex-basis: 108px;
+}
+
+.tabs button.add-tab svg {
+  width: 27px;
+  height: 27px;
+}
+
+@media (max-width: 430px) {
+  .tabs {
+    height: 72px;
+    padding: 5px 8px;
+    gap: 2px;
+  }
+
+  .tabs button:not(.add-tab) {
+    height: 60px;
+    gap: 2px;
+  }
+
+  .tabs button:not(.add-tab) .nav-art {
+    width: 27px;
+    height: 27px;
+  }
+
+  .tabs button:not(.add-tab) span {
+    font-size: 9px;
+  }
+
+  .tabs button.add-tab {
+    width: 76px;
+    height: 43px;
+    flex-basis: 76px;
+  }
+
+  .tabs button.add-tab svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* Bottom navigation - half size */
+.tabs {
+  height: 38px;
+  padding: 3px 5px;
+  gap: 1.5px;
+}
+
+.tabs button:not(.add-tab) {
+  height: 31px;
+  gap: 1.5px;
+}
+
+.tabs button:not(.add-tab) .nav-art {
+  width: 15px;
+  height: 15px;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 5px;
+}
+
+.tabs button.add-tab {
+  width: 54px;
+  height: 23px;
+  flex-basis: 54px;
+}
+
+.tabs button.add-tab svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 430px) {
+  .tabs {
+    height: 36px;
+    padding: 2.5px 4px;
+    gap: 1px;
+  }
+
+  .tabs button:not(.add-tab) {
+    height: 30px;
+    gap: 1px;
+  }
+
+  .tabs button:not(.add-tab) .nav-art {
+    width: 13.5px;
+    height: 13.5px;
+  }
+
+  .tabs button:not(.add-tab) span {
+    font-size: 4.5px;
+  }
+
+  .tabs button.add-tab {
+    width: 38px;
+    height: 21.5px;
+    flex-basis: 38px;
+  }
+
+  .tabs button.add-tab svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
+}
+
+/* Bottom navigation - medium compact size */
+.tabs {
+  height: 54px;
+  padding: 4px 7px;
+  gap: 2px;
+}
+
+.tabs button:not(.add-tab) {
+  height: 45px;
+  gap: 2px;
+}
+
+.tabs button:not(.add-tab) .nav-art {
+  width: 22px;
+  height: 22px;
+}
+
+.tabs button:not(.add-tab) span {
+  font-size: 8px;
+}
+
+.tabs button.add-tab {
+  width: 76px;
+  height: 34px;
+  flex-basis: 76px;
+}
+
+.tabs button.add-tab svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 430px) {
+  .tabs {
+    height: 51px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+
+  .tabs button:not(.add-tab) {
+    height: 43px;
+    gap: 2px;
+  }
+
+  .tabs button:not(.add-tab) .nav-art {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tabs button:not(.add-tab) span {
+    font-size: 7px;
+  }
+
+  .tabs button.add-tab {
+    width: 58px;
+    height: 32px;
+    flex-basis: 58px;
+  }
+
+  .tabs button.add-tab svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Tighten bottom navigation spacing */
+.tabs {
+  gap: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+  justify-content: space-between;
+}
+
+.tabs button:not(.add-tab) {
+  flex: 1;
+  min-width: 0;
+}
+
+.tabs button.add-tab {
+  flex-shrink: 0;
+  margin-left: 2px;
+  margin-right: 2px;
+}
+
+@media (max-width: 430px) {
+  .tabs {
+    gap: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .tabs button.add-tab {
+    margin-left: 1px;
+    margin-right: 1px;
+  }
+}
+
+/* Move navigation to the bottom of the screen */
+.tabs {
+  position: fixed;
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  margin: 0;
+}
+
+
+
+/* Malimoney: rounded-bottom header panel for main pages */
+.page-header-panel {
+  position: relative;
+  width: calc(100% + 36px);
+  margin: 0 0 14px -18px;
+  padding: 18px 18px 15px;
+  background: #e9defb;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 4px 12px rgba(115, 90, 150, 0.08);
+}
+
+@media (max-width: 430px) {
+  .page-header-panel {
+    width: calc(100% + 26px);
+    margin-left: -13px;
+    padding: 16px 13px 13px;
+    border-radius: 0 0 21px 21px;
+  }
+}
+
+
+/* Malimoney: sticky header with month and currency controls */
+.page-header-panel {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+}
+
+
+/* Malimoney: curved white content surface */
+.app {
+  background-color: #f8f7fa !important;
+  background-image:
+    linear-gradient(to right, rgba(173, 145, 207, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(173, 145, 207, 0.16) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+.page-wrap {
+  position: relative;
+  min-height: calc(100dvh - 20px);
+  margin-top: 0;
+  background: #fff;
+  border-radius: 52px 52px 0 0;
+}
+
+.page-header-panel {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: #e9defb;
+  border-radius: 0 0 26px 26px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 14px rgba(115, 90, 150, 0.10);
+}
+
+@media (max-width: 430px) {
+  .page-wrap {
+    border-radius: 40px 40px 0 0;
+  }
+
+  .page-header-panel {
+    padding: 13px;
+    border-radius: 0 0 22px 22px;
+  }
+}
+
+
+/* Malimoney: travel doodle background pattern */
+.app {
+  background-color: #f8f7fa !important;
+  background-image:
+    linear-gradient(to right, rgba(173, 145, 207, 0.19) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(173, 145, 207, 0.19) 1px, transparent 1px),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMjIwIDE4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTk4YWNiIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuNDgiPgo8IS0tIGFpcnBsYW5lIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNSAyNSkgcm90YXRlKC0xOCkiPgo8cGF0aCBkPSJNMCAxMiBMMzAgMCBMMjMgMTIgTDMwIDE4IEwwIDEyIEwtNSAxNyBMLTMgMTEgTC01IDYgWiIvPgo8cGF0aCBkPSJNOSAxMCBMMTMgMTggTTE1IDcgTDE4IDEzIi8+CjwvZz4KPCEtLSBjYXIgLS0+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNSAyMCkiPgo8cGF0aCBkPSJNMiAxNyBMNSA5IFE3IDUgMTIgNSBIMjUgUTI5IDUgMzEgMTAgTDM1IDE3IFYyNCBIMiBaIi8+CjxwYXRoIGQ9Ik04IDEwIEgyNyBMMzAgMTcgSDUgWiIvPgo8Y2lyY2xlIGN4PSI5IiBjeT0iMjQiIHI9IjMiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjI0IiByPSIzIi8+CjwvZz4KPCEtLSB0cmFpbiAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIgMTA1KSI+CjxyZWN0IHg9IjIiIHk9IjAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIzNCIgcng9IjYiLz4KPHBhdGggZD0iTTcgNiBIMzEgVjE5IEg3IFogTTggMjUgSDMwIE0xMiAzNCBMNyA0MCBNMjYgMzQgTDMxIDQwIi8+CjxjaXJjbGUgY3g9IjExIiBjeT0iMjUiIHI9IjIiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjI1IiByPSIyIi8+CjwvZz4KPCEtLSBiaWN5Y2xlIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjAgMTA1KSI+CjxjaXJjbGUgY3g9IjciIGN5PSIyNCIgcj0iOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMjQiIHI9IjkiLz4KPHBhdGggZD0iTTcgMjQgTDE2IDEwIEwyNSAyNCBINyBMMjAgMjQgTDI3IDEwIEwzNCAyNCBNMTMgMTAgSDIwIE0yNSA4IEgzMCIvPgo8L2c+CjwhLS0gc2hpcCAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTc0IDYyKSI+CjxwYXRoIGQ9Ik0wIDE4IEgzNSBMMjkgMjkgSDggWiBNMTcgMTggVjAgTDI5IDE4IE0xNyA1IEw3IDE4Ii8+CjxwYXRoIGQ9Ik00IDM0IFExMCAzMCAxNiAzNCBUMjggMzQgVDQwIDM0Ii8+CjwvZz4KPCEtLSBzdWl0Y2FzZSAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjggNjUpIj4KPHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjI5IiByeD0iNCIvPgo8cGF0aCBkPSJNOSA3IFYzIEgyMSBWNyBNMTAgMTIgVjMwIE0yMCAxMiBWMzAiLz4KPGNpcmNsZSBjeD0iNyIgY3k9IjM5IiByPSIyIi8+PGNpcmNsZSBjeD0iMjQiIGN5PSIzOSIgcj0iMiIvPgo8L2c+Cjwvc3ZnPg==") !important;
+  background-size: 18px 18px, 18px 18px, 220px 180px !important;
+  background-position: 0 0, 0 0, 0 0 !important;
+}
+
+/* Malimoney: reveal the app background through the page */
+.page-wrap {
+  background: transparent !important;
+}
+
+/* Malimoney: keep decorative background fixed while scrolling */
+.app {
+  background-attachment: fixed !important;
+}
+
+
+/* Malimoney: viewport-fixed decorative background */
+.app {
+  position: relative;
+  isolation: isolate;
+  background-color: #f8f7fa !important;
+  background-image: none !important;
+  background-attachment: initial !important;
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #f8f7fa;
+  background-image:
+    linear-gradient(to right, rgba(173, 145, 207, 0.19) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(173, 145, 207, 0.19) 1px, transparent 1px),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMjIwIDE4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTk4YWNiIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuNDgiPgo8IS0tIGFpcnBsYW5lIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNSAyNSkgcm90YXRlKC0xOCkiPgo8cGF0aCBkPSJNMCAxMiBMMzAgMCBMMjMgMTIgTDMwIDE4IEwwIDEyIEwtNSAxNyBMLTMgMTEgTC01IDYgWiIvPgo8cGF0aCBkPSJNOSAxMCBMMTMgMTggTTE1IDcgTDE4IDEzIi8+CjwvZz4KPCEtLSBjYXIgLS0+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNSAyMCkiPgo8cGF0aCBkPSJNMiAxNyBMNSA5IFE3IDUgMTIgNSBIMjUgUTI5IDUgMzEgMTAgTDM1IDE3IFYyNCBIMiBaIi8+CjxwYXRoIGQ9Ik04IDEwIEgyNyBMMzAgMTcgSDUgWiIvPgo8Y2lyY2xlIGN4PSI5IiBjeT0iMjQiIHI9IjMiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjI0IiByPSIzIi8+CjwvZz4KPCEtLSB0cmFpbiAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIgMTA1KSI+CjxyZWN0IHg9IjIiIHk9IjAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIzNCIgcng9IjYiLz4KPHBhdGggZD0iTTcgNiBIMzEgVjE5IEg3IFogTTggMjUgSDMwIE0xMiAzNCBMNyA0MCBNMjYgMzQgTDMxIDQwIi8+CjxjaXJjbGUgY3g9IjExIiBjeT0iMjUiIHI9IjIiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjI1IiByPSIyIi8+CjwvZz4KPCEtLSBiaWN5Y2xlIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjAgMTA1KSI+CjxjaXJjbGUgY3g9IjciIGN5PSIyNCIgcj0iOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMjQiIHI9IjkiLz4KPHBhdGggZD0iTTcgMjQgTDE2IDEwIEwyNSAyNCBINyBMMjAgMjQgTDI3IDEwIEwzNCAyNCBNMTMgMTAgSDIwIE0yNSA4IEgzMCIvPgo8L2c+CjwhLS0gc2hpcCAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTc0IDYyKSI+CjxwYXRoIGQ9Ik0wIDE4IEgzNSBMMjkgMjkgSDggWiBNMTcgMTggVjAgTDI5IDE4IE0xNyA1IEw3IDE4Ii8+CjxwYXRoIGQ9Ik00IDM0IFExMCAzMCAxNiAzNCBUMjggMzQgVDQwIDM0Ii8+CjwvZz4KPCEtLSBzdWl0Y2FzZSAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjggNjUpIj4KPHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjI5IiByeD0iNCIvPgo8cGF0aCBkPSJNOSA3IFYzIEgyMSBWNyBNMTAgMTIgVjMwIE0yMCAxMiBWMzAiLz4KPGNpcmNsZSBjeD0iNyIgY3k9IjM5IiByPSIyIi8+PGNpcmNsZSBjeD0iMjQiIGN5PSIzOSIgcj0iMiIvPgo8L2c+Cjwvc3ZnPg==");
+  background-size: 18px 18px, 18px 18px, 220px 180px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+
+/* Malimoney: compact wallet cards */
+.wallet-item,
+.wallet-add {
+  min-height: 92px;
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.wallet-item {
+  gap: 4px;
+}
+
+.wallet-item-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+
+.wallet-item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.wallet-add {
+  gap: 5px;
+}
+
+.wallet-add svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+
+/* Malimoney: horizontal wallet tabs */
+.wallet-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 1px 7px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.wallet-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.wallet-grid > .wallet-item {
+  flex: 0 0 132px;
+  width: 132px;
+  min-width: 132px;
+  scroll-snap-align: start;
+}
+
+.wallet-grid > .wallet-add {
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 112px;
+  scroll-snap-align: start;
+}

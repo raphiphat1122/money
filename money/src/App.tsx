@@ -3,7 +3,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import AuthScreen from './AuthScreen';
 import { auth, db } from './firebase';
-import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal} from 'lucide-react';
+import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, SlidersHorizontal, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal} from 'lucide-react';
 
 type Currency='CNY'|'THB'; type Kind='income'|'expense'|'transfer';
 type Wallet={id:string;name:string;currency:Currency;openingBalance:number;note?:string};
@@ -514,7 +514,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const [backupMessage,setBackupMessage]=useState('');
  const [hasRecovery,setHasRecovery]=useState(()=>{
   try{return !!localStorage.getItem(userKey+'.recovery')}catch{return false}
- });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>('CNY');const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'report'|'manage'|'account'>('calendar');const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>('THB');const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
+ });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.currency');return v==='CNY'||v==='THB'?v:'CNY'}catch{return 'CNY'}});const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'finance'|'account'>('calendar');const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.totalCurrency');return v==='CNY'||v==='THB'?v:'THB'}catch{return 'THB'}});const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
  const [walletDrawerOpen,setWalletDrawerOpen]=useState(false);
  const [walletDraftCurrency,setWalletDraftCurrency]=useState<Currency>('CNY');
  const [walletName,setWalletName]=useState('');
@@ -539,7 +539,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const [recCalendarMonth,setRecCalendarMonth]=useState(today().slice(0,7));
  const [goalName,setGoalName]=useState('');
  const [goalTarget,setGoalTarget]=useState('');
- const [goalCurrency,setGoalCurrency]=useState<Currency>('CNY');
+ const [goalCurrency,setGoalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.goalCurrency');return v==='CNY'||v==='THB'?v:'CNY'}catch{return 'CNY'}});
  const [goalAdd,setGoalAdd]=useState<Record<string,string>>({});
  // ตรวจจับการกลับมาออนไลน์ เพื่อให้ลองซิงก์ข้อมูลที่ค้างอีกครั้ง
  useEffect(()=>{
@@ -566,6 +566,15 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
    window.removeEventListener('offline',handleOffline);
   };
  },[]);
+
+ // จำสกุลเงินล่าสุดแยกตามตัวเลือกและบัญชีผู้ใช้
+ useEffect(()=>{
+  try{
+   localStorage.setItem(userKey+'.pref.currency',currency);
+   localStorage.setItem(userKey+'.pref.totalCurrency',totalCurrency);
+   localStorage.setItem(userKey+'.pref.goalCurrency',goalCurrency);
+  }catch{}
+ },[currency,totalCurrency,goalCurrency,userKey]);
 
  // บันทึก LocalStorage เป็นข้อมูลสำรองเสมอ
  useEffect(()=>{
@@ -996,11 +1005,51 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const changeMonth=(step:number)=>{const [y,m]=month.split('-').map(Number);const d=new Date(y,m-1+step,1);const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;setMonth(v);setSelected(v+'-01')};
  const dayTotals=(day:number)=>{const date=`${month}-${String(day).padStart(2,'0')}`;const es=entries.filter(e=>e.date===date);return {income:es.filter(e=>e.kind==='income').reduce((s,e)=>s+e.amount,0),expense:es.filter(e=>e.kind==='expense').reduce((s,e)=>s+e.amount,0)}};
  return <div className="app">
-  <nav className="tabs"><button className={page==='calendar'?'chosen':''} onClick={()=>setPage('calendar')}>ภาพรวม</button><button className={page==='list'?'chosen':''} onClick={()=>setPage('list')}>ธุรกรรม</button><button className={page==='report'?'chosen':''} onClick={()=>setPage('report')}>สรุปผล</button><button className={page==='manage'?'chosen':''} onClick={()=>setPage('manage')}>จัดการเงิน</button><button className={page==='account'?'chosen':''} onClick={()=>setPage('account')}>บัญชี</button></nav>
+  <nav className="tabs">
+  <button className={page==='calendar'?'chosen':''} onClick={()=>setPage('calendar')}>
+    <svg className="nav-art" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 4 A16 16 0 0 0 20 36 Z" fill="#F4D66D" stroke="#76645A" strokeWidth="1.2"/>
+      <path d="M20 4 A16 16 0 0 1 34 12 L20 20 Z" fill="#E9A8A5" stroke="#76645A" strokeWidth="1.2"/>
+      <path d="M34 12 A16 16 0 0 1 34 28 L20 20 Z" fill="#B9A3D9" stroke="#76645A" strokeWidth="1.2"/>
+      <path d="M34 28 A16 16 0 0 1 20 36 L20 20 Z" fill="#F2C18B" stroke="#76645A" strokeWidth="1.2"/>
+      <circle cx="20" cy="20" r="2" fill="#fff" stroke="#76645A" strokeWidth="1"/>
+    </svg>
+    <span>ภาพรวม</span>
+  </button>
+  <button className={page==='list'?'chosen':''} onClick={()=>setPage('list')}>
+    <svg className="nav-art" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="8" y="7" width="24" height="29" rx="4" fill="#F5E5B8" stroke="#82705D" strokeWidth="1.3"/>
+      <rect x="14" y="4" width="12" height="6" rx="2" fill="#D97875" stroke="#82705D" strokeWidth="1.1"/>
+      <path d="M13 17 l2 2 3-4 M21 17 h7 M13 25 l2 2 3-4 M21 25 h7 M13 32 l2 1 3-3 M21 32 h7" fill="none" stroke="#8D9B77" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+    <span>ธุรกรรม</span>
+  </button>
+  <button className="add-tab" onClick={()=>openAdd()} aria-label="เพิ่มรายการ"><Plus/></button>
+  <button className={page==='finance'?'chosen':''} onClick={()=>setPage('finance')}>
+    <svg className="nav-art" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M7 14 h26 v20 H7 Z" fill="#A9C99E" stroke="#6F826D" strokeWidth="1.3"/>
+      <path d="M7 14 l5-7 h8 l4 7 M20 14 l4-9 h7 l3 9" fill="#EACB73" stroke="#82745B" strokeWidth="1.2" strokeLinejoin="round"/>
+      <path d="M7 18 h26" stroke="#6F826D" strokeWidth="1"/>
+      <rect x="23" y="22" width="10" height="7" rx="3" fill="#D7E5B8" stroke="#6F826D" strokeWidth="1"/>
+      <circle cx="26" cy="25.5" r="1" fill="#6F826D"/>
+    </svg>
+    <span>จัดการ</span>
+  </button>
+  <button className={page==='account'?'chosen':''} onClick={()=>setPage('account')}>
+    <svg className="nav-art" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="5" y="5" width="13" height="13" rx="4" fill="#F2C85F"/>
+      <rect x="22" y="5" width="13" height="13" rx="4" fill="#F5B94F"/>
+      <rect x="5" y="22" width="13" height="13" rx="4" fill="#F4B84D"/>
+      <rect x="22" y="22" width="13" height="13" rx="4" fill="#E9A94C"/>
+      <path d="M8 8 h5 M25 8 h5 M8 25 h5 M25 25 h5" stroke="#FFE7A1" strokeWidth="1.2" strokeLinecap="round"/>
+    </svg>
+    <span>เมนู</span>
+  </button>
+</nav>
   {storageMessage&&<div role="alert" className="storage-warning">{storageMessage}</div>}
   <main className="page-wrap">
 {page!=='account'&&(
-   <section className="month-head month-tabs-head">
+   <section className="month-head month-tabs-head page-header-panel">
     <div className="month-tabs-area">
      <div className="month-tabs-year">
       <button onClick={()=>{const y=Number(month.slice(0,4))-1;const v=`${y}-${month.slice(5,7)}`;setMonth(v);setSelected(v+'-01')}} aria-label="ปีก่อน"><ChevronLeft size={16}/></button>
@@ -1088,27 +1137,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     </section>
 
 <section className="entries-section"><div className="section-title transaction-capsule"><div><h2>ทั้งหมด</h2><small>ธุรกรรมล่าสุด</small></div><span>{visible.length} รายการ</span></div><EntryList entries={visible} currency={currency} wallets={data.wallets} onEdit={e=>openAdd(e.kind,e)} onDelete={remove}/></section></>}
-   {page==='list'&&<TransactionPage entries={entries} currency={currency} wallets={data.wallets} month={month} onEdit={e=>openAdd(e.kind,e)} onDelete={remove}/> }
-   {page==='report'&&<section className="report">
-    <div className="report-total">
-     <small>ยอดสุทธิเดือนนี้</small>
-     <strong className={income-expense>=0?'income':'expense'}>{income-expense<0?'-':'+'}{fmt(income-expense,currency)}</strong>
-    </div>
-    <div className="report-pair">
-     <div><small>รายรับ</small><b className="income">{fmt(income,currency)}</b><span className="report-compare">เดือนก่อน {fmt(previousIncome,currency)} · {compareAmount(income,previousIncome)}</span></div>
-     <div><small>รายจ่าย</small><b className="expense">{fmt(expense,currency)}</b><span className="report-compare">เดือนก่อน {fmt(previousExpense,currency)} · {compareAmount(expense,previousExpense)}</span></div>
-    </div>
-    <div className="report-highlight">
-     <small>หมวดหมู่ที่ใช้จ่ายสูงสุด</small>
-     {topCategory?<><strong>{topCategory[0]}</strong><b>{fmt(topCategory[1],currency)}</b><span>{expense?((topCategory[1]/expense)*100).toFixed(1):'0.0'}% ของรายจ่ายทั้งหมด</span></>:<span>ยังไม่มีข้อมูลรายจ่าย</span>}
-    </div>
-    <h2>รายจ่ายตามหมวดหมู่</h2>
-    {rankedCategories.map(([name,val])=><div className="category-row" key={name}>
-     <span>{name}</span><div className="track"><i style={{width:`${expense?val/expense*100:0}%`}}/></div><b>{fmt(val,currency)} <small>{expense?((val/expense)*100).toFixed(1):'0.0'}%</small></b>
-    </div>)}
-    {expense===0&&<p className="empty">ยังไม่มีรายการรายจ่ายในเดือนนี้</p>}
-   </section>}
-   {page==='report'&&<section className="budget-section">
+   {page==='list'&&<TransactionPage entries={entries} currency={currency} wallets={data.wallets} month={month} netTotal={income-expense} income={income} expense={expense} previousIncome={previousIncome} previousExpense={previousExpense} topCategory={topCategory} rankedCategories={rankedCategories} compareAmount={compareAmount} onEdit={e=>openAdd(e.kind,e)} onDelete={remove}/> }
+   {page==='finance'&&<section className="budget-section">
     <div className="budget-heading"><div><h2>งบประมาณรายเดือน</h2><small>ตั้งงบแยกตามหมวดหมู่ · {currency}</small></div></div>
     <div className="budget-form">
      <div className={`entry-wallet-accordion budget-category-accordion ${budgetAccordionOpen?'expanded':''}`}>
@@ -1140,7 +1170,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
       </div>;
      })}
    </section>}
-   {page==='manage'&&<section className="phase5-page">
+   {page==='finance'&&<section className="phase5-page">
     <section className="phase5-card">
      <h2>รายการประจำ</h2>
      <p>ตั้งรายการที่เกิดซ้ำ แล้วกดยืนยันเมื่อถึงกำหนดเพื่อเพิ่มลงธุรกรรม</p>
@@ -1281,7 +1311,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
      })}
     </section>
    </section>}
-   {page==='report'&&<section className="data-management">
+   {page==='account'&&<section className="data-management">
     <h2>จัดการข้อมูล</h2>
     <p>สำรองข้อมูลเก็บไว้ หรือกู้คืนจากไฟล์ที่เคยสำรองไว้</p>
     <div className="data-management-actions">
@@ -1292,7 +1322,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     {backupMessage&&<small className="backup-message">{backupMessage}</small>}
    </section>}
   </main>
-  {page!=='account'&&<div className="fab-wrap"><button className="fab" onClick={()=>openAdd('expense')} aria-label="เพิ่มรายการ"><Plus/></button></div>}
+
   {walletDrawerOpen&&<div className="wallet-drawer-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setWalletDrawerOpen(false)}}>
    <section className="wallet-drawer">
     <div className="wallet-drawer-handle"><span/></div>
@@ -1457,7 +1487,7 @@ function EntryList({entries,currency,wallets,walletId,onEdit,onDelete}:{entries:
  })}</div>;
 }
 
-function TransactionPage({entries,currency,wallets,month,onEdit,onDelete}:{entries:Entry[];currency:Currency;wallets:Wallet[];month:string;onEdit:(e:Entry)=>void;onDelete:(id:string)=>void}){
+function TransactionPage({entries,currency,wallets,month,netTotal,income,expense,previousIncome,previousExpense,topCategory,rankedCategories,compareAmount,onEdit,onDelete}:{entries:Entry[];currency:Currency;wallets:Wallet[];month:string;netTotal:number;income:number;expense:number;previousIncome:number;previousExpense:number;topCategory:[string,number]|undefined;rankedCategories:[string,number][];compareAmount:(current:number,previous:number)=>string;onEdit:(e:Entry)=>void;onDelete:(id:string)=>void}){
  const [query,setQuery]=useState('');
  const [walletId,setWalletId]=useState('all');
  const [category,setCategory]=useState('all');
@@ -1488,6 +1518,25 @@ function TransactionPage({entries,currency,wallets,month,onEdit,onDelete}:{entri
    <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ค้นหารายการ หมวดหมู่ หรือกระเป๋า"/>
    {query&&<button onClick={()=>setQuery('')} aria-label="ล้างคำค้น"><X size={15}/></button>}
   </div>
+  <section className="report">
+   <div className="report-total">
+    <small>ยอดสุทธิเดือนนี้</small>
+    <strong className={netTotal>=0?'income':'expense'}>{netTotal<0?'-':'+'}{fmt(Math.abs(netTotal),currency)}</strong>
+   </div>
+   <div className="report-pair">
+    <div><small>รายรับ</small><b className="income">{fmt(income,currency)}</b><span className="report-compare">เดือนก่อน {fmt(previousIncome,currency)} · {compareAmount(income,previousIncome)}</span></div>
+    <div><small>รายจ่าย</small><b className="expense">{fmt(expense,currency)}</b><span className="report-compare">เดือนก่อน {fmt(previousExpense,currency)} · {compareAmount(expense,previousExpense)}</span></div>
+   </div>
+   <div className="report-highlight">
+    <small>หมวดหมู่ที่ใช้จ่ายสูงสุด</small>
+    {topCategory?<><strong>{topCategory[0]}</strong><b>{fmt(topCategory[1],currency)}</b><span>{expense?((topCategory[1]/expense)*100).toFixed(1):'0.0'}% ของรายจ่ายทั้งหมด</span></>:<span>ยังไม่มีข้อมูลรายจ่าย</span>}
+   </div>
+   <h2>รายจ่ายตามหมวดหมู่</h2>
+   {rankedCategories.map(([name,val])=><div className="category-row" key={name}>
+    <span>{name}</span><div className="track"><i style={{width:`${expense?val/expense*100:0}%`}}/></div><b>{fmt(val,currency)} <small>{expense?((val/expense)*100).toFixed(1):'0.0'}%</small></b>
+   </div>)}
+   {expense===0&&<p className="empty">ยังไม่มีรายการรายจ่ายในเดือนนี้</p>}
+  </section>
 
   <div className="transaction-summary-card">
    <div className="transaction-heading transaction-capsule">
