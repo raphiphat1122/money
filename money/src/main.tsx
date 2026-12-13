@@ -9,15 +9,12 @@ let updateSW: (reloadPage?: boolean) => Promise<void>;
 updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
-    const accepted = window.confirm(
-      'Malimoney มีเวอร์ชันใหม่พร้อมใช้งาน ต้องการอัปเดตตอนนี้หรือไม่?'
-    );
-
-    if (accepted) {
-      void updateSW(true);
-    }
+    (window as any).__malimoneyUpdatePending = true;
+    window.dispatchEvent(new Event('malimoney:pwa-update'));
   }
 });
+
+(window as any).__malimoneyApplyUpdate = () => updateSW(true);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

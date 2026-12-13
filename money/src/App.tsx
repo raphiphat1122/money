@@ -388,6 +388,27 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const showAlert=(message:string,title='แจ้งเตือน')=>setAppDialog({title,message,kind:'alert',confirmText:'ตกลง'});
  const showConfirm=(message:string,onConfirm:()=>void,title='ยืนยันการดำเนินการ',confirmText='ยืนยัน',danger=false)=>setAppDialog({title,message,kind:'confirm',confirmText,danger,onConfirm});
 
+ useEffect(()=>{
+  const openUpdateDialog=()=>{
+   (window as any).__malimoneyUpdatePending=false;
+   setAppDialog({
+    title:'มีเวอร์ชันใหม่',
+    message:'Malimoney มีเวอร์ชันใหม่พร้อมใช้งาน ต้องการอัปเดตตอนนี้หรือไม่?',
+    kind:'confirm',
+    confirmText:'อัปเดต',
+    onConfirm:()=>{void (window as any).__malimoneyApplyUpdate?.()}
+   });
+  };
+
+  window.addEventListener('malimoney:pwa-update',openUpdateDialog);
+
+  if((window as any).__malimoneyUpdatePending){
+   openUpdateDialog();
+  }
+
+  return ()=>window.removeEventListener('malimoney:pwa-update',openUpdateDialog);
+ },[]);
+
  const resolveConflict=async(choice:'local'|'cloud')=>{
   if(conflictBusy)return;
 
