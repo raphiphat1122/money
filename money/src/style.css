@@ -1351,9 +1351,9 @@
   }
 }
 
-/* Push calculator keypad and save button toward screen bottom */
+/* Keep date and memo controls close above calculator keypad */
 .modal-backdrop:has(.modal.entry-calculator) .calculator-keypad {
-  margin-top: auto !important;
+  margin-top: 6px !important;
   padding-bottom: 8px;
   flex-shrink: 0;
 }
@@ -2679,7 +2679,7 @@
   border-color: #9873d3;
   box-shadow: 0 0 0 3px rgba(152, 115, 211, .12);
 }
-/* Mali Money - Custom recurring calendar */
+/* Mailmoney - Custom recurring calendar */
 .phase5-date-picker {
   position: relative;
   width: 100%;
@@ -2858,7 +2858,7 @@
 }
 
 
-/* Malimoney global no-zoom */
+/* Mailmoney global no-zoom */
 html,
 body,
 #root {
@@ -3299,7 +3299,7 @@ body,
 
 
 
-/* Malimoney: rounded-bottom header panel for main pages */
+/* Mailmoney: rounded-bottom header panel for main pages */
 .page-header-panel {
   position: relative;
   width: calc(100% + 36px);
@@ -3320,7 +3320,7 @@ body,
 }
 
 
-/* Malimoney: sticky header with month and currency controls */
+/* Mailmoney: sticky header with month and currency controls */
 .page-header-panel {
   position: sticky;
   top: 0;
@@ -3328,7 +3328,7 @@ body,
 }
 
 
-/* Malimoney: curved white content surface */
+/* Mailmoney: curved white content surface */
 .app {
   background-color: #f8f7fa !important;
   background-image:
@@ -3367,7 +3367,7 @@ body,
 }
 
 
-/* Malimoney: travel doodle background pattern */
+/* Mailmoney: travel doodle background pattern */
 .app {
   background-color: #f8f7fa !important;
   background-image:
@@ -3378,18 +3378,18 @@ body,
   background-position: 0 0, 0 0, 0 0 !important;
 }
 
-/* Malimoney: reveal the app background through the page */
+/* Mailmoney: reveal the app background through the page */
 .page-wrap {
   background: transparent !important;
 }
 
-/* Malimoney: keep decorative background fixed while scrolling */
+/* Mailmoney: keep decorative background fixed while scrolling */
 .app {
   background-attachment: fixed !important;
 }
 
 
-/* Malimoney: viewport-fixed decorative background */
+/* Mailmoney: viewport-fixed decorative background */
 .app {
   position: relative;
   isolation: isolate;
@@ -3414,7 +3414,7 @@ body,
 }
 
 
-/* Malimoney: compact wallet cards */
+/* Mailmoney: compact wallet cards */
 .wallet-item,
 .wallet-add {
   min-height: 92px;
@@ -3448,7 +3448,7 @@ body,
 
 
 
-/* Malimoney: horizontal wallet tabs */
+/* Mailmoney: horizontal wallet tabs */
 .wallet-grid {
   display: flex;
   flex-wrap: nowrap;
@@ -3479,7 +3479,7 @@ body,
   scroll-snap-align: start;
 }
 
-/* Malimoney: concave scoop bottom on month header */
+/* Mailmoney: concave scoop bottom on month header */
 .page-header-panel {
   position: sticky;
   isolation: isolate;
@@ -3688,7 +3688,7 @@ body::-webkit-scrollbar,
 }
 
 
-/* Malimoney refined wallet icon picker */
+/* Mailmoney refined wallet icon picker */
 .wallet-icon-search {
   min-height: 40px;
   padding: 0 13px;
@@ -3774,3 +3774,1075 @@ body::-webkit-scrollbar,
   width: 18px;
   height: 18px;
 }
+
+
+/* Mailmoney: wallet balance and latest icon visibility */
+.wallet-grid > .wallet-item {
+  min-height: 112px;
+  padding: 11px;
+  gap: 7px;
+  align-items: flex-start;
+}
+
+.wallet-item-icon {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  color: #875eb5;
+  background: #f2ecfb;
+}
+
+.wallet-item-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.wallet-grid > .wallet-item > .wallet-item-name {
+  display: block;
+  width: 100%;
+  color: #82758f;
+  font-size: 11px;
+}
+
+.wallet-grid > .wallet-item > strong {
+  display: block;
+  width: 100%;
+  color: #51416a;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  visibility: visible;
+  opacity: 1;
+}
+
+.wallet-grid > .wallet-item > small {
+  display: block;
+  color: #9a8eaa;
+  font-size: 10px;
+}
+
+/* Mailmoney entry wallet vertical layout */
+.entry-wallet-option {
+  justify-content: flex-start;
+  min-height: 56px;
+  padding: 7px 11px;
+}
+
+.entry-wallet-option-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.entry-wallet-option-main > svg {
+  flex: 0 0 auto;
+  color: #8968b5;
+}
+
+.entry-wallet-option-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.entry-wallet-option-text b {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.entry-wallet-option-text small {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+/* Selected wallet name and balance */
+.entry-wallet-selected-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.entry-wallet-selected-text b {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.entry-wallet-selected-text small {
+  font-size: 10px;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+
+/* Memo display */
+.entry-memo {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #81708f !important;
+  font-size: 10px !important;
+  line-height: 1.6;
+}
+
+.wallet-detail-memo {
+  margin: 0 16px 14px;
+  color: #766583;
+  text-align: center;
+}
+
+.wallet-detail-memo small {
+  display: block;
+  margin-bottom: 5px;
+  color: #9b89aa;
+  font-size: 10px;
+}
+
+.wallet-detail-memo p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+
+
+/* Entry title accordion beside date picker */
+.calculator-bottom-tools .entry-title-accordion {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.calculator-bottom-tools .entry-title-accordion .capsule-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  justify-content: space-between;
+  border-radius: 999px;
+  background: #faf9fb;
+  color: #8b8095;
+  font: 500 9px Mali, sans-serif;
+}
+
+.entry-title-accordion .capsule-option span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-title-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 7px;
+  padding: 9px 11px;
+  border: 1px solid #eee8f4;
+  border-radius: 12px;
+  outline-color: #c7a9ed;
+  background: #fff;
+  color: #5d5268;
+  font: 11px Mali, sans-serif;
+}
+
+/* Date and memo controls above calculator keypad */
+.calculator-bottom-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.calculator-bottom-tools .phase5-date-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.calculator-bottom-tools .phase5-date-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid #eeeaf2;
+  border-radius: 999px;
+  background: #faf9fb;
+  color: #8b8095;
+  font: 500 9px Mali, sans-serif;
+}
+
+.calculator-bottom-tools .phase5-date-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calculator-bottom-tools > .capsule-option {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+
+
+
+/* Entry title and memo editor modals */
+.entry-editor-modal { text-align: left; }
+.entry-editor-modal h2,
+.entry-editor-modal p { text-align: center; }
+.entry-editor-icon { background: #f1eafa; color: #9275b8; }
+.entry-editor-textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  margin: 0 0 18px;
+  padding: 11px 12px;
+  resize: vertical;
+  border: 1px solid #eee8f4;
+  border-radius: 12px;
+  outline: none;
+  background: #fdfcff;
+  color: #5d5268;
+  font: 12px Mali, sans-serif;
+  line-height: 1.6;
+}
+.entry-editor-textarea:focus {
+  border-color: #c7a9ed;
+  box-shadow: 0 0 0 3px #c7a9ed24;
+}
+.entry-editor-save-btn {
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: #e9def8;
+  color: #745b96;
+  font: 500 11px Mali, sans-serif;
+  cursor: pointer;
+}
+.entry-editor-save-btn:active { transform: scale(.97); }
+
+.entry-time-picker {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 12px 14px;
+ margin-top: 10px;
+ border-radius: 13px;
+ background: #f8f5fc;
+ color: #655775;
+ font: 12px Mali, sans-serif;
+}
+
+.entry-time-picker input {
+ border: 1px solid #e9def5;
+ border-radius: 9px;
+ padding: 7px 10px;
+ background: #fff;
+ color: #655078;
+ font: 13px Mali, sans-serif;
+ outline-color: #c7a9ed;
+}
+
+.entry-date-backdrop {
+ position: fixed;
+ inset: 0;
+ z-index: 1000;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ background: rgba(35, 25, 48, .28);
+}
+
+.entry-date-modal {
+ position: relative;
+ width: min(100%, 360px);
+ max-height: 90vh;
+ overflow-y: auto;
+}
+
+.entry-date-close {
+ position: absolute;
+ top: 8px;
+ right: 10px;
+ z-index: 2;
+ width: 30px;
+ height: 30px;
+ border: 0;
+ border-radius: 50%;
+ background: #f3edf9;
+ color: #756184;
+ font-size: 23px;
+ line-height: 1;
+ cursor: pointer;
+}
+
+/* Entry calendar: year and month tabs */
+.entry-calendar-month-head {
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 9px;
+ padding: 5px 34px 10px 5px;
+}
+
+.entry-calendar-month-head .month-tabs-year {
+ justify-content: center;
+}
+
+.entry-calendar-month-tabs {
+ width: 100%;
+ justify-content: flex-start !important;
+ overflow-x: auto;
+}
+
+.entry-date-modal .entry-date-close {
+ top: 8px;
+ right: 8px;
+}
+
+/* Entry calendar: year, month tabs and close button in one row */
+.entry-date-modal .entry-calendar-month-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 38px 10px 5px;
+}
+
+.entry-date-modal .entry-calendar-month-head .month-tabs-year {
+  flex: 0 0 auto;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.entry-date-modal .entry-calendar-month-tabs {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.entry-date-modal .entry-calendar-month-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.entry-date-modal .entry-date-close {
+  top: 5px;
+  right: 8px;
+}
+
+
+/* Align year and month capsules evenly */
+.entry-date-modal .entry-calendar-month-head {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.entry-date-modal .entry-calendar-month-head .month-tabs-year,
+.entry-date-modal .entry-calendar-month-tabs {
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+}
+
+.entry-date-modal .entry-calendar-month-head .month-tabs-year {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.entry-date-modal .entry-calendar-month-tabs {
+  flex: 1 1 0;
+  justify-content: center;
+  padding: 3px;
+}
+
+.entry-date-modal .entry-calendar-month-tabs button {
+  flex: 0 0 auto;
+  height: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Centered capsule time picker */
+.entry-date-modal .entry-time-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 14px auto 4px;
+  text-align: center;
+}
+
+.entry-date-modal .entry-time-picker input[type="time"] {
+  width: 150px;
+  height: 40px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid #e8def2;
+  border-radius: 999px;
+  background: #f8f4fc;
+  color: #756184;
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+
+.entry-date-modal .entry-time-picker input[type="time"]:focus {
+  border-color: #b99bd6;
+  box-shadow: 0 0 0 3px rgba(185, 155, 214, .15);
+}
+
+
+/* Remove rectangular card around time picker */
+.entry-date-modal .entry-time-picker {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* Mailmoney custom time picker */
+.entry-date-modal .custom-time-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px auto 14px;
+}
+
+.entry-date-modal .custom-time-unit {
+  width: 88px;
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 24px;
+  background: #f5effb;
+  color: #76549b;
+}
+
+.entry-date-modal .custom-time-unit button {
+  width: 34px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #e9ddf5;
+  color: #76549b;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.entry-date-modal .custom-time-unit strong {
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-date-modal .custom-time-unit span {
+  font-size: 12px;
+  color: #9a86ad;
+}
+
+.entry-date-modal .custom-time-colon {
+  font-size: 28px;
+  font-weight: 600;
+  color: #76549b;
+}
+
+.entry-date-modal .custom-time-confirm {
+  display: block;
+  min-width: 130px;
+  height: 38px;
+  margin: 0 auto;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #e9ddf5;
+  color: #76549b;
+  font: inherit;
+  font-weight: 600;
+}
+
+
+/* Compact horizontal capsule time controls */
+.entry-date-modal .custom-time-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 8px auto 12px;
+}
+
+.entry-date-modal .custom-time-unit {
+  width: 112px;
+  min-height: 42px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  border: 1px solid #e9ddf5;
+  border-radius: 999px;
+  background: #f5effb;
+  color: #76549b;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.entry-date-modal .custom-time-unit strong {
+  flex: 1;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-date-modal .custom-time-unit span {
+  display: none;
+}
+
+.entry-date-modal .custom-time-unit button {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9ddf5;
+  color: #76549b;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.entry-date-modal .custom-time-colon {
+  font-size: 20px;
+  color: #76549b;
+  font-weight: 600;
+}
+
+
+/* Center month selector on overview page */
+.month-tabs-head {
+  position: relative;
+}
+
+.month-tabs-head .month-tabs-area {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+
+.month-tabs-head .month-tabs {
+  flex: 0 1 auto;
+  justify-content: center !important;
+  overflow-x: auto !important;
+}
+
+.month-tabs-head .month-arrows {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 430px) {
+  .month-tabs-head .month-tabs-area {
+    justify-content: center;
+  }
+
+  .month-tabs-head .month-tabs {
+    justify-content: flex-start !important;
+  }
+}
+
+/* Settings entry in account menu */
+.settings-entry {
+  margin: 12px 0 18px;
+  padding: 0;
+}
+
+.settings-entry-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 15px;
+  gap: 12px;
+  border: 1px solid var(--border, #eee);
+  border-radius: 16px;
+  background: var(--card, #fff);
+  color: var(--text, #51475b);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.settings-entry-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: #f1eafa;
+  color: #8061bd;
+  font-size: 21px;
+}
+
+.settings-entry-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.settings-entry-text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-entry-text small {
+  color: var(--muted, #93899d);
+  font-size: 10px;
+}
+
+.settings-entry-arrow {
+  color: #a99ab9;
+  font-size: 24px;
+}
+
+.settings-page {
+  margin: 18px 0 28px;
+  padding: 18px;
+  min-height: 180px;
+  border: 1px solid var(--border, #eee);
+  border-radius: 18px;
+  background: var(--card, #fff);
+}
+
+.settings-page-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-page-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.settings-page-heading button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #f1eafa;
+  color: #8061bd;
+  font: inherit;
+  font-size: 12px;
+}
+
+/* Settings appearance mode */
+.settings-group {
+  margin-top: 22px;
+}
+
+.settings-group h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+
+.settings-group p {
+  margin: 0 0 12px;
+  color: var(--muted, #93899d);
+  font-size: 11px;
+}
+
+.settings-mode-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.settings-mode-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 76px;
+  border: 1px solid #eeeaf2;
+  border-radius: 13px;
+  background: #fff;
+  color: #81768e;
+  font: 11px Mali;
+}
+
+.settings-mode-options button.active {
+  border-color: #b99ae9;
+  background: #f5efff;
+  color: #805bbd;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .page-wrap {
+  background: #19171e;
+  color: #eee9f5;
+}
+
+html[data-theme="dark"] .app {
+  background-image:
+    linear-gradient(to right, rgba(190,160,230,.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(190,160,230,.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+html[data-theme="dark"] .calendar-card,
+html[data-theme="dark"] .wallet-card,
+html[data-theme="dark"] .entry-list,
+html[data-theme="dark"] .report,
+html[data-theme="dark"] .settings-page,
+html[data-theme="dark"] .settings-entry-button {
+  background: #25212d;
+  border-color: #393342;
+  color: #eee9f5;
+}
+
+html[data-theme="dark"] .settings-mode-options button {
+  background: #25212d;
+  border-color: #393342;
+  color: #c4b9d2;
+}
+
+html[data-theme="dark"] .settings-mode-options button.active {
+  background: #392d4d;
+  border-color: #a987d8;
+  color: #d8c3ff;
+}
+
+html[data-theme="dark"] .month-head h1,
+html[data-theme="dark"] .month-title h1 {
+  color: #eee9f5;
+}
+
+/* Mailmoney: full application dark theme */
+
+/* Mailmoney: full application dark theme */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #19171e;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .page-wrap {
+  background-color: #19171e !important;
+  color: #eee9f5;
+}
+
+/* Main surfaces */
+html[data-theme="dark"] .page-wrap,
+html[data-theme="dark"] .calendar-card,
+html[data-theme="dark"] .wallet-card,
+html[data-theme="dark"] .entry-list,
+html[data-theme="dark"] .report,
+html[data-theme="dark"] .transaction-summary-card,
+html[data-theme="dark"] .transaction-day,
+html[data-theme="dark"] .budget-section,
+html[data-theme="dark"] .settings-page,
+html[data-theme="dark"] .settings-entry-button,
+html[data-theme="dark"] .phase5-card,
+html[data-theme="dark"] .phase5-form {
+  background: #25212d !important;
+  color: #eee9f5;
+  border-color: #393342 !important;
+}
+
+/* Headers and navigation */
+html[data-theme="dark"] .page-header-panel {
+  background: #292333 !important;
+  color: #eee9f5;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .tabs {
+  background: #25212d !important;
+  border-color: #393342 !important;
+}
+
+html[data-theme="dark"] .tabs button:not(.add-tab) {
+  color: #c4b9d2;
+}
+
+html[data-theme="dark"] .tabs button.chosen {
+  color: #d8c3ff !important;
+}
+
+html[data-theme="dark"] .month-title,
+html[data-theme="dark"] .month-picker,
+html[data-theme="dark"] .month-tabs,
+html[data-theme="dark"] .month-tabs-year,
+html[data-theme="dark"] .month-tabs-year button,
+html[data-theme="dark"] .month-tabs button,
+html[data-theme="dark"] .currency-picker,
+html[data-theme="dark"] .currency-picker-menu,
+html[data-theme="dark"] .wallet-picker,
+html[data-theme="dark"] .wallet-picker-menu,
+html[data-theme="dark"] .wallet-total-picker {
+  background: #302a39 !important;
+  color: #e8def3 !important;
+  border-color: #484052 !important;
+}
+
+/* Wallets and transaction items */
+html[data-theme="dark"] .wallet-total,
+html[data-theme="dark"] .wallet-item,
+html[data-theme="dark"] .wallet-add,
+html[data-theme="dark"] .wallet-detail-stat,
+html[data-theme="dark"] .wallet-detail-balance,
+html[data-theme="dark"] .transaction-capsule,
+html[data-theme="dark"] .transaction-search,
+html[data-theme="dark"] .transaction-filters select,
+html[data-theme="dark"] .transaction-months button,
+html[data-theme="dark"] .entry-expanded,
+html[data-theme="dark"] .budget-item,
+html[data-theme="dark"] .phase5-item,
+html[data-theme="dark"] .phase5-calendar {
+  background: #302a39 !important;
+  color: #eee9f5;
+  border-color: #484052 !important;
+}
+
+/* Text */
+html[data-theme="dark"] .month-title h1,
+html[data-theme="dark"] .month-tabs-year,
+html[data-theme="dark"] .month-tabs-year strong,
+html[data-theme="dark"] .month-picker-year,
+html[data-theme="dark"] .wallet-heading > strong,
+html[data-theme="dark"] .wallet-total > b,
+html[data-theme="dark"] .wallet-item > strong,
+html[data-theme="dark"] .transaction-heading h2,
+html[data-theme="dark"] .transaction-month-heading b,
+html[data-theme="dark"] .transaction-day-heading b,
+html[data-theme="dark"] .entry-text b,
+html[data-theme="dark"] .settings-page-heading h2,
+html[data-theme="dark"] .settings-group h3,
+html[data-theme="dark"] .account-info,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .field-label {
+  color: #eee9f5 !important;
+}
+
+html[data-theme="dark"] .calendar-stat small,
+html[data-theme="dark"] .wallet-total small,
+html[data-theme="dark"] .wallet-item small,
+html[data-theme="dark"] .transaction-heading small,
+html[data-theme="dark"] .transaction-day-heading small,
+html[data-theme="dark"] .entry-text small,
+html[data-theme="dark"] .settings-group p,
+html[data-theme="dark"] .settings-entry-text small,
+html[data-theme="dark"] .caption,
+html[data-theme="dark"] .weekdays,
+html[data-theme="dark"] .calendar-legend {
+  color: #b5aabe !important;
+}
+
+/* Inputs and selectors */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .text-field,
+html[data-theme="dark"] .amount-field,
+html[data-theme="dark"] .entry-title-input,
+html[data-theme="dark"] .entry-editor-textarea,
+html[data-theme="dark"] .phase5-date-field input,
+html[data-theme="dark"] .phase5-date-trigger {
+  background: #302a39 !important;
+  color: #eee9f5 !important;
+  border-color: #484052 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9e91aa !important;
+}
+
+/* Popovers, dropdowns and pickers */
+html[data-theme="dark"] .calculator-popover,
+html[data-theme="dark"] .wallet-drawer,
+html[data-theme="dark"] .entry-wallet-options,
+html[data-theme="dark"] .wallet-icon-picker,
+html[data-theme="dark"] .phase5-calendar,
+html[data-theme="dark"] .month-picker {
+  background: #25212d !important;
+  color: #eee9f5 !important;
+  border-color: #484052 !important;
+}
+
+html[data-theme="dark"] .calculator-keypad > button,
+html[data-theme="dark"] .capsule-option,
+html[data-theme="dark"] .entry-wallet-trigger,
+html[data-theme="dark"] .wallet-icon-picker button,
+html[data-theme="dark"] .month-picker-grid button {
+  background: #302a39 !important;
+  color: #d9cde5 !important;
+  border-color: #484052 !important;
+}
+
+/* Modals and confirmations */
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .entry-date-modal,
+html[data-theme="dark"] .delete-confirm-modal,
+html[data-theme="dark"] .conflict-modal {
+  background: #25212d !important;
+  color: #eee9f5 !important;
+  border-color: #484052 !important;
+}
+
+html[data-theme="dark"] .modal-backdrop:has(.modal.entry-calculator) {
+  background: #19171e !important;
+}
+
+html[data-theme="dark"] .delete-confirm-modal h2,
+html[data-theme="dark"] .delete-confirm-modal p,
+html[data-theme="dark"] .conflict-modal,
+html[data-theme="dark"] .conflict-description {
+  color: #eee9f5;
+}
+
+/* Settings */
+html[data-theme="dark"] .settings-mode-options button {
+  background: #302a39;
+  color: #d9cde5;
+  border-color: #484052;
+}
+
+html[data-theme="dark"] .settings-mode-options button.active {
+  background: #392d4d;
+  border-color: #a987d8;
+  color: #d8c3ff;
+}
+
+/* Preserve semantic colors */
+html[data-theme="dark"] .income,
+html[data-theme="dark"] .day-income {
+  color: #75cda2 !important;
+}
+
+html[data-theme="dark"] .expense,
+html[data-theme="dark"] .day-expense {
+  color: #ed9994 !important;
+}
+
+/* Scrollbars */
+html[data-theme="dark"] * {
+  scrollbar-color: #554961 #25212d;
+}
+
+
+/* Mailmoney: account menu dark mode fix */
+html[data-theme="dark"] .account-page,
+html[data-theme="dark"] .account-profile,
+html[data-theme="dark"] .data-management {
+  background: #25212d !important;
+  color: #eee8f6 !important;
+  border-color: #393243 !important;
+}
+
+html[data-theme="dark"] .account-page small,
+html[data-theme="dark"] .account-page p,
+html[data-theme="dark"] .data-management p,
+html[data-theme="dark"] .data-management h2 {
+  color: #c4bacf !important;
+}
+
+html[data-theme="dark"] .account-profile strong {
+  color: #eee8f6 !important;
+}
+
+html[data-theme="dark"] .account-signout {
+  background: #38282d !important;
+  border-color: #594047 !important;
+  color: #e69b91 !important;
+}
+
+html[data-theme="dark"] .data-import-button {
+  background: #393044 !important;
+  color: #e6dcf5 !important;
+  border-color: #514463 !important;
+}
+
+
+
+/* Mailmoney: fixed dark background across all pages */
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background: #19171e !important;
+}
+
+html[data-theme="dark"] .app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+html[data-theme="dark"] .app::before {
+  content: "";
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #19171e;
+  border-radius: 23px 23px 0 0;
+}
+
+html[data-theme="dark"] .page-wrap {
+  position: relative;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+

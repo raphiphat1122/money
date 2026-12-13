@@ -112,8 +112,8 @@ export default function AuthScreen() {
     <main className="auth-page">
       <section className={`auth-card ${mode === 'login' ? 'auth-card-login' : ''}`}>
         <div className="auth-brand">
-          <img className="auth-logo" src="/pwa-192.png" alt="Malimoney" />
-          <h1>Malimoney</h1>
+          <img className="auth-logo" src="/pwa-192.png" alt="Mailmoney" />
+          <h1>Mailmoney</h1>
           <p>จัดการเงินของคุณอย่างเป็นระบบ</p>
         </div>
 
@@ -122,7 +122,7 @@ export default function AuthScreen() {
             <h2>{mode === 'register' ? 'สร้างบัญชีใหม่' : 'ตั้งรหัสผ่านใหม่'}</h2>
             <p>
               {mode === 'register'
-                ? 'สมัครสมาชิกเพื่อเริ่มใช้งาน Malimoney'
+                ? 'สมัครสมาชิกเพื่อเริ่มใช้งาน Mailmoney'
                 : 'กรอกอีเมลเพื่อรับลิงก์ตั้งรหัสผ่านใหม่'}
             </p>
           </div>

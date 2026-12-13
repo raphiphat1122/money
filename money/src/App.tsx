@@ -3,11 +3,11 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import AuthScreen from './AuthScreen';
 import { auth, db } from './firebase';
-import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, SlidersHorizontal, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal, Plane, PiggyBank, Car, GraduationCap, CreditCard, Landmark, Ticket, CircleDollarSign, Package} from 'lucide-react';
+import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, SlidersHorizontal, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal, Plane, PiggyBank, Car, GraduationCap, CreditCard, Landmark, Ticket, CircleDollarSign, Package, Settings, Sun, Moon, Monitor} from 'lucide-react';
 
 type Currency='CNY'|'THB'; type Kind='income'|'expense'|'transfer';
 type Wallet={id:string;name:string;currency:Currency;openingBalance:number;note?:string;icon?:string};
-type Entry={id:string;title:string;amount:number;currency:Currency;kind:Kind;category:string;date:string;note?:string;walletId?:string;transferToWalletId?:string;transferToAmount?:number};
+type Entry={id:string;title:string;amount:number;currency:Currency;kind:Kind;category:string;date:string;time?:string;note?:string;walletId?:string;transferToWalletId?:string;transferToAmount?:number};
 type Budget={month:string;currency:Currency;category:string;amount:number};
 type Recurring={id:string;title:string;amount:number;currency:Currency;kind:'income'|'expense';category:string;walletId:string;frequency:'daily'|'weekly'|'monthly';nextDate:string};
 type SavingsGoal={id:string;name:string;target:number;saved:number;currency:Currency};
@@ -348,7 +348,7 @@ export default function App(){
 
  if(session.status==='checking'){
   return <main className="auth-page"><section className="auth-card">
-   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Mailmoney" /><h1>Mailmoney</h1>
    <p>กำลังตรวจสอบบัญชีของคุณ...</p></div>
   </section></main>;
  }
@@ -359,7 +359,7 @@ export default function App(){
 
  if(session.status==='loadError'){
   return <main className="auth-page"><section className="auth-card">
-   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Mailmoney" /><h1>Mailmoney</h1>
    <p>ไม่สามารถโหลดข้อมูลได้</p></div>
    <div className="auth-heading"><p>{session.message}</p></div>
    <button className="auth-submit" type="button" onClick={()=>window.location.reload()}>
@@ -370,7 +370,7 @@ export default function App(){
 
  if(session.status==='migration'){
   return <main className="auth-page"><section className="auth-card">
-   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Malimoney" /><h1>Malimoney</h1>
+   <div className="auth-brand"><img className="auth-logo" src="/pwa-192.png" alt="Mailmoney" /><h1>Mailmoney</h1>
    <p>เตรียมข้อมูลสำหรับบัญชีใหม่</p></div>
    <div className="auth-heading">
     <h2>พบข้อมูลเดิมในเครื่อง</h2>
@@ -421,7 +421,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
    (window as any).__malimoneyUpdatePending=false;
    setAppDialog({
     title:'มีเวอร์ชันใหม่',
-    message:'Malimoney มีเวอร์ชันใหม่พร้อมใช้งาน ต้องการอัปเดตตอนนี้หรือไม่?',
+    message:'Mailmoney มีเวอร์ชันใหม่พร้อมใช้งาน ต้องการอัปเดตตอนนี้หรือไม่?',
     kind:'confirm',
     confirmText:'อัปเดต',
     onConfirm:()=>{void (window as any).__malimoneyApplyUpdate?.()}
@@ -563,7 +563,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const [backupMessage,setBackupMessage]=useState('');
  const [hasRecovery,setHasRecovery]=useState(()=>{
   try{return !!localStorage.getItem(userKey+'.recovery')}catch{return false}
- });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.currency');return v==='CNY'||v==='THB'?v:'CNY'}catch{return 'CNY'}});const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'finance'|'account'>('calendar');const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.totalCurrency');return v==='CNY'||v==='THB'?v:'THB'}catch{return 'THB'}});const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
+ });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.currency');return v==='CNY'||v==='THB'?v:'CNY'}catch{return 'CNY'}});const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'finance'|'account'|'settings'>('calendar');
+const [themeMode,setThemeMode]=useState<'light'|'dark'|'system'>(()=>{try{const v=localStorage.getItem('mailmoney.themeMode');return v==='light'||v==='dark'||v==='system'?v:'light'}catch{return 'light'}});const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.totalCurrency');return v==='CNY'||v==='THB'?v:'THB'}catch{return 'THB'}});const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
  const [walletDrawerOpen,setWalletDrawerOpen]=useState(false);
  const [walletDraftCurrency,setWalletDraftCurrency]=useState<Currency>('CNY');
  const [walletName,setWalletName]=useState('');
@@ -626,6 +627,19 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
    localStorage.setItem(userKey+'.pref.goalCurrency',goalCurrency);
   }catch{}
  },[currency,totalCurrency,goalCurrency,userKey]);
+
+ // บันทึกและใช้งานโหมดธีม
+ useEffect(()=>{
+  try{localStorage.setItem('mailmoney.themeMode',themeMode)}catch{}
+  const media=window.matchMedia('(prefers-color-scheme: dark)');
+  const apply=()=>{
+   const dark=themeMode==='dark'||(themeMode==='system'&&media.matches);
+   document.documentElement.dataset.theme=dark?'dark':'light';
+  };
+  apply();
+  media.addEventListener('change',apply);
+  return ()=>media.removeEventListener('change',apply);
+ },[themeMode]);
 
  // บันทึก LocalStorage เป็นข้อมูลสำรองเสมอ
  useEffect(()=>{
@@ -1051,7 +1065,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     setBackupMessage('นำเข้าข้อมูลสำเร็จ');
    },'ยืนยันนำเข้าข้อมูล','นำเข้าข้อมูล',true);
   }catch{
-   showAlert('ไม่สามารถนำเข้าไฟล์นี้ได้ กรุณาเลือกไฟล์สำรองข้อมูลของ Malimoney','นำเข้าข้อมูลไม่สำเร็จ');
+   showAlert('ไม่สามารถนำเข้าไฟล์นี้ได้ กรุณาเลือกไฟล์สำรองข้อมูลของ Mailmoney','นำเข้าข้อมูลไม่สำเร็จ');
    setBackupMessage('นำเข้าข้อมูลไม่สำเร็จ');
   }finally{
    event.target.value='';
@@ -1103,7 +1117,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
 </nav>
   {storageMessage&&<div role="alert" className="storage-warning">{storageMessage}</div>}
   <main className="page-wrap">
-{page!=='account'&&(
+{page!=='account'&&page!=='settings'&&(
    <section className="month-head month-tabs-head page-header-panel">
     <div className="month-tabs-area">
      <div className="month-tabs-year">
@@ -1152,6 +1166,33 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     <button type="button" className="account-signout" onClick={()=>{void signOut(auth)}}>
      ออกจากระบบ
     </button>
+   </section>}
+
+   {page==='account'&&<section className="settings-entry">
+    <button type="button" className="settings-entry-button" onClick={()=>setPage('settings')}>
+     <span className="settings-entry-icon"><Settings size={20} strokeWidth={1.8} /></span>
+     <span className="settings-entry-text">
+      <strong>การตั้งค่า</strong>
+      <small>ธีมและรูปแบบการแสดงผล</small>
+     </span>
+     <span className="settings-entry-arrow">›</span>
+    </button>
+   </section>}
+
+   {page==='settings'&&<section className="settings-page">
+    <div className="settings-page-heading">
+     <button type="button" onClick={()=>setPage('account')}>‹ กลับ</button>
+     <h2>การตั้งค่า</h2>
+    </div>
+    <div className="settings-group">
+     <h3>โหมดการแสดงผล</h3>
+     <p>เลือกความสว่างของแอป</p>
+     <div className="settings-mode-options">
+      <button type="button" className={themeMode==='light'?'active':''} onClick={()=>setThemeMode('light')}><Sun size={18}/>สว่าง</button>
+      <button type="button" className={themeMode==='dark'?'active':''} onClick={()=>setThemeMode('dark')}><Moon size={18}/>มืด</button>
+      <button type="button" className={themeMode==='system'?'active':''} onClick={()=>setThemeMode('system')}><Monitor size={18}/>ตามระบบ</button>
+     </div>
+    </div>
    </section>}
 
    {page==='calendar'&&<><section className="calendar-card">
@@ -1450,6 +1491,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
       <strong>{fmt(walletBalance(selectedWallet),selectedWallet.currency)}</strong>
       <span>{selectedWallet.currency==='CNY'?'หยวนจีน':'บาทไทย'}</span>
      </div>
+     {selectedWallet.note?.trim()&&<div className="wallet-detail-memo"><small>บันทึกช่วยจำ</small><p>{selectedWallet.note}</p></div>}
      <div className="wallet-month-year">
       <button type="button" onClick={()=>setWalletDetailMonth(`${Number(walletDetailMonth.slice(0,4))-1}${walletDetailMonth.slice(4)}`)} aria-label="ปีก่อน"><ChevronLeft/></button>
       <strong>{Number(walletDetailMonth.slice(0,4))+543}</strong>
@@ -1474,7 +1516,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     </>}
    </section>
   </div>}
-  {modal&&<EntryModal currency={currency} wallets={data.wallets} initial={editing} kind={kind} onClose={()=>{setModal(false);setEditing(null)}} onSave={save} onAlert={showAlert}/>}
+  {modal&&<EntryModal currency={currency} wallets={data.wallets} walletBalance={walletBalance} initial={editing} kind={kind} onClose={()=>{setModal(false);setEditing(null)}} onSave={save} onAlert={showAlert}/>}
   {conflictOpen&&<div className="conflict-backdrop">
    <section className="conflict-modal" role="dialog" aria-modal="true" aria-labelledby="conflict-title">
     <div className="conflict-modal-icon">!</div>
@@ -1555,7 +1597,7 @@ function EntryList({entries,currency,wallets,walletId,onEdit,onDelete}:{entries:
    const sign=showingSource?'-':'+';
    return <article className={`entry ${activeEntryId===e.id?'entry-expanded':''}`} key={e.id} onClick={toggle}>
     <span className="entry-symbol transfer"><ArrowLeftRight/></span>
-    <div className="entry-text"><b>โอน {from?.name||'กระเป๋าต้นทาง'} → {to?.name||'กระเป๋าปลายทาง'}</b><small>โอนเงิน · {new Date(e.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}</small></div>
+    <div className="entry-text"><b>โอน {from?.name||'กระเป๋าต้นทาง'} → {to?.name||'กระเป๋าปลายทาง'}</b><small>โอนเงิน · {new Date(e.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}{e.time?` · ${e.time}`:''}</small>{e.note?.trim()&&<small className="entry-memo">{e.note}</small>}</div>
     <strong className="neutral">{sign}{fmt(amount,shownCurrency||currency)}</strong>
     {activeEntryId===e.id&&actions}
    </article>;
@@ -1563,7 +1605,7 @@ function EntryList({entries,currency,wallets,walletId,onEdit,onDelete}:{entries:
   const CategoryIcon=categoryMap[e.kind].find(item=>item.name===e.category)?.Icon||MoreHorizontal;
   return <article className={`entry ${activeEntryId===e.id?'entry-expanded':''}`} key={e.id} onClick={toggle}>
    <span className={`entry-symbol ${e.kind}`}><CategoryIcon/></span>
-   <div className="entry-text"><b>{e.title||e.category}</b><small>{e.category} · {wallets.find(w=>w.id===e.walletId)?.name||'ไม่ระบุกระเป๋า'} · {new Date(e.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}</small></div>
+   <div className="entry-text"><b>{e.title||e.category}</b><small>{e.category} · {wallets.find(w=>w.id===e.walletId)?.name||'ไม่ระบุกระเป๋า'} · {new Date(e.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short'})}{e.time?` · ${e.time}`:''}</small>{e.note?.trim()&&<small className="entry-memo">{e.note}</small>}</div>
    <strong className={e.kind==='income'?'income':'expense'}>{e.kind==='income'?'+':'-'}{fmt(e.amount,currency)}</strong>
    {activeEntryId===e.id&&actions}
   </article>;
@@ -1684,7 +1726,7 @@ function TransactionPage({entries,currency,wallets,month,netTotal,income,expense
  </section>;
 }
 
-function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{currency:Currency;wallets:Wallet[];initial:Entry|null;kind:Kind;onClose:()=>void;onSave:(e:Entry)=>void;onAlert:(message:string,title?:string)=>void}){
+function EntryModal({currency,wallets,walletBalance,initial,kind,onClose,onSave,onAlert}:{currency:Currency;wallets:Wallet[];walletBalance:(wallet:Wallet)=>number;initial:Entry|null;kind:Kind;onClose:()=>void;onSave:(e:Entry)=>void;onAlert:(message:string,title?:string)=>void}){
  useEffect(()=>{
   const body=document.body;
   const html=document.documentElement;
@@ -1717,15 +1759,22 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{curr
  const [type,setType]=useState<Kind>(initial?.kind||kind);
  const [amount,setAmount]=useState(initial?String(initial.amount):'');
  const [date,setDate]=useState(initial?.date||today());
+ const [time,setTime]=useState(initial?.time||`${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`);
+ const [dateCalendarMonth,setDateCalendarMonth]=useState((initial?.date||today()).slice(0,7));
  const [note,setNote]=useState(initial?.note||'');
- const [noteOpen,setNoteOpen]=useState(Boolean(initial?.note));
+ const [noteOpen,setNoteOpen]=useState(false);
+ const [noteDraft,setNoteDraft]=useState(initial?.note||'');
  const [dateOpen,setDateOpen]=useState(false);
  const [categoryOpen,setCategoryOpen]=useState(false);
  const [expression,setExpression]=useState('');
  const [showResult,setShowResult]=useState(false);
  const cats=categoryMap[type];
  const [category,setCategory]=useState(initial?.category||categoryMap[kind][0]?.name||'');
- useEffect(()=>{if(type!=='transfer'&&!cats.some(c=>c.name===category))setCategory(cats[0]?.name||'')},[type]);
+ const [title,setTitle]=useState(initial?.title||initial?.category||categoryMap[kind][0]?.name||'');
+ const [titleOpen,setTitleOpen]=useState(false);
+ const [titleDraft,setTitleDraft]=useState(initial?.title||initial?.category||categoryMap[kind][0]?.name||'');
+ const [titleEdited,setTitleEdited]=useState(Boolean(initial?.title&&initial?.title!==initial?.category));
+ useEffect(()=>{if(type!=='transfer'&&!cats.some(c=>c.name===category)){const nextCategory=cats[0]?.name||'';setCategory(nextCategory);if(!titleEdited)setTitle(nextCategory)}},[type]);
 
  const calculate=(value:string)=>{
   if(!value.trim()||!/^[0-9+\-*/().\s]+$/.test(value))return null;
@@ -1816,12 +1865,12 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{curr
    const sameCurrency=target.currency===selectedWallet.currency;
    const targetAmount=sameCurrency?n:Number(transferToAmount);
    if(!sameCurrency&&(!Number.isFinite(targetAmount)||targetAmount<=0)){onAlert('กรุณากรอกจำนวนเงินที่จะได้รับ');return}
-   onSave({id:initial?.id||crypto.randomUUID(),title:'โอนเงิน',amount:n,currency:selectedWallet.currency,walletId:selectedWallet.id,kind:'transfer',category:'โอนเงิน',transferToWalletId:target.id,transferToAmount:targetAmount,date,note});
+   onSave({id:initial?.id||crypto.randomUUID(),title:'โอนเงิน',amount:n,currency:selectedWallet.currency,walletId:selectedWallet.id,kind:'transfer',category:'โอนเงิน',transferToWalletId:target.id,transferToAmount:targetAmount,date,time,note});
    return;
   }
-  onSave({id:initial?.id||crypto.randomUUID(),title:category,amount:n,currency:selectedWallet.currency,walletId:selectedWallet.id,kind:type,category,date,note,transferToWalletId:undefined,transferToAmount:undefined});
+  onSave({id:initial?.id||crypto.randomUUID(),title:title.trim()||category,amount:n,currency:selectedWallet.currency,walletId:selectedWallet.id,kind:type,category,date,time,note,transferToWalletId:undefined,transferToAmount:undefined});
  };
- const dateLabel=new Date(date+'T00:00:00').toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const dateLabel=new Date(date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
   <section className="modal entry-calculator">
    <div className="calculator-header">
@@ -1831,37 +1880,31 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{curr
 
    <div className="calculator-display">
     <div className="calculator-tools">
-     <span className="calculator-currency">{selectedWallet?.currency||currency}</span>
+     <div className={`entry-wallet-accordion calculator-wallet-picker ${walletAccordionOpen?'expanded':''}`}>
+      <button type="button" className="capsule-option" onClick={()=>setWalletAccordionOpen(v=>!v)}><WalletIconView name={selectedWallet?.icon} size={17}/><span className="entry-wallet-selected-text"><b>{selectedWallet?.name||'เลือกกระเป๋า'}</b><small>{selectedWallet?`${walletBalance(selectedWallet)<0?"-":""}${fmt(walletBalance(selectedWallet),selectedWallet.currency)}`:""}</small></span><ChevronDown size={15}/></button>
+      {walletAccordionOpen&&<div className="entry-wallet-options">{wallets.map(w=><button type="button" key={w.id} className={`entry-wallet-option ${walletId===w.id?'active':''}`} onClick={()=>{setWalletId(w.id);setWalletAccordionOpen(false)}}><span className="entry-wallet-option-main"><WalletIconView name={w.icon} size={19}/><span className="entry-wallet-option-text"><b>{w.name}</b><small>{walletBalance(w)<0?"-":""}{fmt(walletBalance(w),w.currency)}</small></span></span>{walletId===w.id&&<Check size={16}/>}</button>)}</div>}
+     </div>
+     <span className="calculator-currency">{selectedWallet?.currency||'THB'}</span>
     </div>
     <div className="calculator-number">{displayAmount||'0'}<small>{selectedWallet?.currency==='CNY'?'¥':'฿'}</small></div>
    </div>
 
-   <div className="calculator-options">
-    <div className={`entry-wallet-accordion ${walletAccordionOpen?'expanded':''}`}>
-     <button type="button" className="capsule-option" onClick={()=>setWalletAccordionOpen(v=>!v)}><Wallet size={17}/><span>{selectedWallet?.name||'เลือกกระเป๋า'}</span><ChevronDown size={15}/></button>
-     {walletAccordionOpen&&<div className="entry-wallet-options">{wallets.map(w=><button type="button" key={w.id} className={`entry-wallet-option ${walletId===w.id?'active':''}`} onClick={()=>{setWalletId(w.id);setWalletAccordionOpen(false)}}><span><Wallet size={16}/><b>{w.name}</b></span><small>{w.currency}</small>{walletId===w.id&&<Check size={16}/>}</button>)}</div>}
-    </div>
-    <div className="calculator-popover-wrap">
-     <button type="button" className="capsule-option" onClick={()=>setDateOpen(v=>!v)}><CalendarDays size={17}/><span>{dateLabel}</span><ChevronDown size={15}/></button>
-     {dateOpen&&<div className="calculator-popover"><input type="date" value={date} onChange={e=>setDate(e.target.value)}/><button type="button" onClick={()=>setDateOpen(false)}>ตกลง</button></div>}
-    </div>
-    <button type="button" className="capsule-option" onClick={()=>setNoteOpen(v=>!v)}><ClipboardList size={17}/><span>บันทึกช่วยจำ{note?' ✓':''}</span><ChevronDown size={15}/></button>
-   </div>
+
    {type==='transfer'?<div className="transfer-fields">
     <div className="transfer-wallet-row">
      <div className="transfer-wallet-field">
       <small>กระเป๋าต้นทาง</small>
       <div className={`entry-wallet-accordion ${transferAccordionOpen==='source'?'expanded':''}`}>
-       <button type="button" className="capsule-option" onClick={()=>setTransferAccordionOpen(v=>v==='source'?null:'source')}><Wallet size={17}/><span>{selectedWallet?.name||'เลือกกระเป๋า'}</span><ChevronDown size={15}/></button>
-       {transferAccordionOpen==='source'&&<div className="entry-wallet-options">{wallets.map(w=><button type="button" key={w.id} className={`entry-wallet-option ${walletId===w.id?'active':''}`} onClick={()=>{setWalletId(w.id);if(w.id===transferToWalletId)setTransferToWalletId(wallets.find(x=>x.id!==w.id)?.id||'');setTransferAccordionOpen(null)}}><span><Wallet size={16}/><b>{w.name}</b></span><small>{w.currency}</small>{walletId===w.id&&<Check size={16}/>}</button>)}</div>}
+       <button type="button" className="capsule-option" onClick={()=>setTransferAccordionOpen(v=>v==='source'?null:'source')}><WalletIconView name={selectedWallet?.icon} size={17}/><span className="entry-wallet-selected-text"><b>{selectedWallet?.name||'เลือกกระเป๋า'}</b><small>{selectedWallet?`${walletBalance(selectedWallet)<0?"-":""}${fmt(walletBalance(selectedWallet),selectedWallet.currency)}`:""}</small></span><ChevronDown size={15}/></button>
+       {transferAccordionOpen==='source'&&<div className="entry-wallet-options">{wallets.map(w=><button type="button" key={w.id} className={`entry-wallet-option ${walletId===w.id?'active':''}`} onClick={()=>{setWalletId(w.id);if(w.id===transferToWalletId)setTransferToWalletId(wallets.find(x=>x.id!==w.id)?.id||'');setTransferAccordionOpen(null)}}><span className="entry-wallet-option-main"><WalletIconView name={w.icon} size={19}/><span className="entry-wallet-option-text"><b>{w.name}</b><small>{walletBalance(w)<0?"-":""}{fmt(walletBalance(w),w.currency)}</small></span></span>{walletId===w.id&&<Check size={16}/>}</button>)}</div>}
       </div>
      </div>
      <ArrowLeftRight className="transfer-arrow"/>
      <div className="transfer-wallet-field">
       <small>กระเป๋าปลายทาง</small>
       <div className={`entry-wallet-accordion ${transferAccordionOpen==='target'?'expanded':''}`}>
-       <button type="button" className="capsule-option" onClick={()=>setTransferAccordionOpen(v=>v==='target'?null:'target')}><Wallet size={17}/><span>{wallets.find(w=>w.id===transferToWalletId)?.name||'เลือกกระเป๋า'}</span><ChevronDown size={15}/></button>
-       {transferAccordionOpen==='target'&&<div className="entry-wallet-options">{wallets.filter(w=>w.id!==walletId).map(w=><button type="button" key={w.id} className={`entry-wallet-option ${transferToWalletId===w.id?'active':''}`} onClick={()=>{setTransferToWalletId(w.id);setTransferAccordionOpen(null)}}><span><Wallet size={16}/><b>{w.name}</b></span><small>{w.currency}</small>{transferToWalletId===w.id&&<Check size={16}/>}</button>)}</div>}
+       <button type="button" className="capsule-option" onClick={()=>setTransferAccordionOpen(v=>v==='target'?null:'target')}><WalletIconView name={wallets.find(w=>w.id===transferToWalletId)?.icon} size={17}/><span className="entry-wallet-selected-text"><b>{wallets.find(w=>w.id===transferToWalletId)?.name||'เลือกกระเป๋า'}</b><small>{(()=>{const w=wallets.find(w=>w.id===transferToWalletId);return w?`${walletBalance(w)<0?"-":""}${fmt(walletBalance(w),w.currency)}`:""})()}</small></span><ChevronDown size={15}/></button>
+       {transferAccordionOpen==='target'&&<div className="entry-wallet-options">{wallets.filter(w=>w.id!==walletId).map(w=><button type="button" key={w.id} className={`entry-wallet-option ${transferToWalletId===w.id?'active':''}`} onClick={()=>{setTransferToWalletId(w.id);setTransferAccordionOpen(null)}}><span className="entry-wallet-option-main"><WalletIconView name={w.icon} size={19}/><span className="entry-wallet-option-text"><b>{w.name}</b><small>{walletBalance(w)<0?"-":""}{fmt(walletBalance(w),w.currency)}</small></span></span>{transferToWalletId===w.id&&<Check size={16}/>}</button>)}</div>}
       </div>
      </div>
     </div>
@@ -1869,9 +1912,117 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{curr
     {wallets.length<2&&<p className="transfer-warning">ต้องมีกระเป๋าอย่างน้อย 2 ใบ จึงจะโอนเงินได้</p>}
    </div>:<div className="calculator-category-section">
     <div className="calculator-section-label">หมวดหมู่</div>
-    <div className="category-grid">{cats.map(({name,Icon})=><button type="button" className={category===name?'picked':''} onClick={()=>setCategory(name)} key={name}><Icon/><span>{name}</span></button>)}</div>
+    <div className="category-grid">{cats.map(({name,Icon})=><button type="button" className={category===name?'picked':''} onClick={()=>{setCategory(name);if(!titleEdited)setTitle(name)}} key={name}><Icon/><span>{name}</span></button>)}</div>
    </div>}
-   {noteOpen&&<textarea className="calculator-note" value={note} onChange={e=>setNote(e.target.value)} placeholder="เพิ่มบันทึกช่วยจำ..."/>}
+   <div className="calculator-bottom-tools">
+    <div className="entry-title-accordion">
+     <button type="button" className="capsule-option" onClick={()=>{setTitleDraft(title);setTitleOpen(true)}}>
+      <span>{title||'ชื่อรายการ'}</span>
+      <ChevronDown size={15}/>
+     </button>
+    </div>
+    <div className="phase5-date-picker entry-date-picker">
+     <button type="button" className="phase5-date-trigger" onClick={()=>{
+      setDateCalendarMonth(date.slice(0,7));
+      setDateOpen(v=>!v);
+     }}>
+      <CalendarDays size={17}/>
+      <span>{dateLabel} · {time}</span>
+      <ChevronDown size={16}/>
+     </button>
+     {dateOpen&&<div className="entry-date-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setDateOpen(false)}}>
+      <div className="phase5-calendar entry-date-modal" onMouseDown={e=>e.stopPropagation()}>
+       <button type="button" className="entry-date-close" aria-label="ปิดปฏิทิน" onClick={()=>setDateOpen(false)}>×</button>
+      <div className="entry-calendar-month-head">
+       <div className="month-tabs-year">
+        <button type="button" aria-label="ปีก่อน" onClick={()=>{
+         const [y,m]=dateCalendarMonth.split('-').map(Number);
+         setDateCalendarMonth(`${y-1}-${String(m).padStart(2,'0')}`);
+        }}><ChevronLeft size={16}/></button>
+        <strong>{Number(dateCalendarMonth.slice(0,4))+543}</strong>
+        <button type="button" aria-label="ปีถัดไป" onClick={()=>{
+         const [y,m]=dateCalendarMonth.split('-').map(Number);
+         setDateCalendarMonth(`${y+1}-${String(m).padStart(2,'0')}`);
+        }}><ChevronRight size={16}/></button>
+       </div>
+       <div className="month-tabs entry-calendar-month-tabs">
+        {Array.from({length:12},(_,i)=>{
+         const v=`${dateCalendarMonth.slice(0,4)}-${String(i+1).padStart(2,'0')}`;
+         const label=new Intl.DateTimeFormat('th-TH',{month:'short'}).format(new Date(Number(dateCalendarMonth.slice(0,4)),i,1));
+         return <button type="button" key={v} className={dateCalendarMonth===v?'active':''} onClick={()=>setDateCalendarMonth(v)}>{label}</button>;
+        })}
+       </div>
+      </div>
+      <div className="phase5-calendar-grid">
+       {['จ','อ','พ','พฤ','ศ','ส','อา'].map((d,i)=><span className="phase5-calendar-weekday" key={i}>{d}</span>)}
+       {(()=>{
+        const [y,m]=dateCalendarMonth.split('-').map(Number);
+        const offset=(new Date(y,m-1,1).getDay()+6)%7;
+        const days=new Date(y,m,0).getDate();
+        const count=Math.ceil((offset+days)/7)*7;
+        return Array.from({length:count},(_,i)=>{
+         const day=i-offset+1;
+         if(day<1||day>days)return <span className="phase5-calendar-blank" key={`entry-blank-${i}`}/>;
+         const value=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+         return <button type="button" key={value} className={`phase5-calendar-day ${date===value?'selected':''} ${today()===value?'today':''}`} onClick={()=>{
+          setDate(value);
+          setDateOpen(false);
+         }}>{day}</button>;
+        });
+       })()}
+      </div>
+      <div className="entry-time-picker">
+       <label>เลือกเวลา</label>
+       <div className="custom-time-picker">
+        <div className="custom-time-unit" onTouchStart={e=>{e.currentTarget.dataset.touchY=String(e.touches[0].clientY)}} onTouchEnd={e=>{
+         const start=Number(e.currentTarget.dataset.touchY);
+         const delta=start-e.changedTouches[0].clientY;
+         if(Math.abs(delta)<20)return;
+         setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          return `${String((h+(delta>0?1:23))%24).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+         });
+        }}>
+         <button type="button" aria-label="ลดชั่วโมง" onClick={()=>setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          return `${String((h+23)%24).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+         })}>−</button>
+         <strong>{(time||'00:00').split(':')[0]}</strong>
+         <button type="button" aria-label="เพิ่มชั่วโมง" onClick={()=>setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          return `${String((h+1)%24).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+         })}>+</button>
+        </div>
+        <span className="custom-time-colon">:</span>
+        <div className="custom-time-unit" onTouchStart={e=>{e.currentTarget.dataset.touchY=String(e.touches[0].clientY)}} onTouchEnd={e=>{
+         const start=Number(e.currentTarget.dataset.touchY);
+         const delta=start-e.changedTouches[0].clientY;
+         if(Math.abs(delta)<20)return;
+         setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          const next=m+(delta>0?5:55);
+          return `${String((h+(next>=60?1:0))%24).padStart(2,'0')}:${String(next%60).padStart(2,'0')}`;
+         });
+        }}>
+         <button type="button" aria-label="ลดนาที" onClick={()=>setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          return `${String((h-(m<5?1:0)+24)%24).padStart(2,'0')}:${String((m+55)%60).padStart(2,'0')}`;
+         })}>−</button>
+         <strong>{(time||'00:00').split(':')[1]}</strong>
+         <button type="button" aria-label="เพิ่มนาที" onClick={()=>setTime(prev=>{
+          const [h,m]=(prev||'00:00').split(':').map(Number);
+          const next=m+5;
+          return `${String((h+(next>=60?1:0))%24).padStart(2,'0')}:${String(next%60).padStart(2,'0')}`;
+         })}>+</button>
+        </div>
+       </div>
+       <button type="button" className="custom-time-confirm" onClick={()=>setDateOpen(false)}>ยืนยันเวลา</button>
+      </div>
+      </div>
+     </div>}
+    </div>
+    <button type="button" className="capsule-option" onClick={()=>{setNoteDraft(note);setNoteOpen(true)}}><ClipboardList size={17}/><span>บันทึกช่วยจำ{note?' ✓':''}</span><ChevronDown size={15}/></button>
+   </div>
 
    <div className="calculator-keypad">
     <button type="button" className="operator-key" onClick={()=>pressKey('=')}><Equal/></button>
@@ -1879,6 +2030,31 @@ function EntryModal({currency,wallets,initial,kind,onClose,onSave,onAlert}:{curr
     <button type="button" className="calculator-save" onClick={submit}>บันทึกรายการ</button>
     {['7','8','9','+','4','5','6','-','1','2','3','*','.','0','C','/'].map((key,i)=><button type="button" key={key} className={['+','-','*','/','C'].includes(key)?'operator-key':''} onClick={()=>pressKey(key)}>{key==='*'?'×':key==='/'?'÷':key}</button>)}
    </div>
+   {titleOpen&&<div className="delete-confirm-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTitleOpen(false)}}>
+    <section className="delete-confirm-modal entry-editor-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title-modal-heading">
+     <div className="delete-confirm-icon entry-editor-icon"><ClipboardList size={23}/></div>
+     <h2 id="entry-title-modal-heading">แก้ไขชื่อรายการ</h2>
+     <p>ตั้งชื่อรายการตามที่ต้องการ</p>
+     <textarea className="entry-editor-textarea" rows={3} autoFocus value={titleDraft} onChange={e=>setTitleDraft(e.target.value)} placeholder="กรอกชื่อรายการ..."/>
+     <div className="delete-confirm-actions">
+      <button type="button" className="delete-cancel-btn" onClick={()=>setTitleOpen(false)}>ยกเลิก</button>
+      <button type="button" className="entry-editor-save-btn" onClick={()=>{setTitle(titleDraft.trim()||category);setTitleEdited(true);setTitleOpen(false)}}>บันทึก</button>
+     </div>
+    </section>
+   </div>}
+
+   {noteOpen&&<div className="delete-confirm-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setNoteOpen(false)}}>
+    <section className="delete-confirm-modal entry-editor-modal" role="dialog" aria-modal="true" aria-labelledby="entry-note-modal-heading">
+     <div className="delete-confirm-icon entry-editor-icon"><ClipboardList size={23}/></div>
+     <h2 id="entry-note-modal-heading">บันทึกช่วยจำ</h2>
+     <p>เพิ่มรายละเอียดสำหรับรายการนี้</p>
+     <textarea className="entry-editor-textarea" rows={4} autoFocus value={noteDraft} onChange={e=>setNoteDraft(e.target.value)} placeholder="เพิ่มบันทึกช่วยจำ..."/>
+     <div className="delete-confirm-actions">
+      <button type="button" className="delete-cancel-btn" onClick={()=>setNoteOpen(false)}>ยกเลิก</button>
+      <button type="button" className="entry-editor-save-btn" onClick={()=>{setNote(noteDraft);setNoteOpen(false)}}>บันทึก</button>
+     </div>
+    </section>
+   </div>}
   </section>
  </div>;
 }

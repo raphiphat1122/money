@@ -1,4 +1,4 @@
-# Mali Money
+# Mailmoney
 
 React + Vite + TypeScript personal income/expense tracker.
 

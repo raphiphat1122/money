@@ -223,7 +223,7 @@
 }
 
 
-/* ===== Mali Money Login Square Card ===== */
+/* ===== Mailmoney Login Square Card ===== */
 .auth-card-login {
   width: min(100%, 430px);
   aspect-ratio: 1 / 1;
@@ -382,4 +382,77 @@
 .sync-message.conflict,
 .sync-message.error {
   color: #d65b65;
+}
+
+
+
+/* Mailmoney: auth dark mode */
+html[data-theme="dark"] .auth-page {
+  background:
+    linear-gradient(rgba(170, 135, 215, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(170, 135, 215, .07) 1px, transparent 1px),
+    #19171e !important;
+  color: #eee8f6;
+}
+
+html[data-theme="dark"] .auth-card {
+  background: #25212d !important;
+  border-color: #393243 !important;
+  box-shadow: 0 12px 45px rgba(0, 0, 0, .2);
+}
+
+html[data-theme="dark"] .auth-brand h1,
+html[data-theme="dark"] .auth-heading h2 {
+  color: #eee8f6 !important;
+}
+
+html[data-theme="dark"] .auth-brand p,
+html[data-theme="dark"] .auth-heading p,
+html[data-theme="dark"] .auth-form label,
+html[data-theme="dark"] .auth-switch {
+  color: #bdb2ca !important;
+}
+
+html[data-theme="dark"] .auth-input-wrap {
+  background: #302a39 !important;
+  border-color: #494052 !important;
+  color: #c4a8ed !important;
+}
+
+html[data-theme="dark"] .auth-input-wrap input {
+  color: #f0eaf7 !important;
+}
+
+html[data-theme="dark"] .auth-input-wrap input::placeholder {
+  color: #95899f !important;
+}
+
+html[data-theme="dark"] .auth-google {
+  background: #302a39 !important;
+  border-color: #494052 !important;
+  color: #eee8f6 !important;
+}
+
+html[data-theme="dark"] .auth-divider::before,
+html[data-theme="dark"] .auth-divider::after {
+  background: #494052 !important;
+}
+
+html[data-theme="dark"] .auth-message.error {
+  background: #3b292f !important;
+  color: #f0aaa6 !important;
+}
+
+html[data-theme="dark"] .auth-message.success {
+  background: #25392f !important;
+  color: #9bd6b5 !important;
+}
+
+html[data-theme="dark"] .auth-switch button,
+html[data-theme="dark"] .auth-forgot {
+  color: #c4a8ed !important;
+}
+
+html[data-theme="dark"] .auth-spinner {
+  color: #fff !important;
 }

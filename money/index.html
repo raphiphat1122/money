@@ -6,11 +6,25 @@
   <meta name="theme-color" content="#d8c2ff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Malimoney" />
+  <meta name="apple-mobile-web-app-title" content="Mailmoney" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <title>Malimoney</title>
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem('mailmoney.themeMode');
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = mode === 'dark' || (mode === 'system' && systemDark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#19171e' : '#d8c2ff');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <title>Mailmoney</title>
 </head>
 <body>
   <div id="root"></div>

@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Malimoney',
-        short_name: 'Malimoney',
+        name: 'Mailmoney',
+        short_name: 'Mailmoney',
         description: 'จัดการรายรับรายจ่ายส่วนตัว',
         theme_color: '#d8c2ff',
         background_color: '#f7f6f8',
