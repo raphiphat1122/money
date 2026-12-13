@@ -3,15 +3,43 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import AuthScreen from './AuthScreen';
 import { auth, db } from './firebase';
-import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, SlidersHorizontal, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal} from 'lucide-react';
+import {Plus, X, CalendarDays, ChevronLeft, ChevronRight, Wallet, ArrowLeftRight, List, ChartNoAxesCombined, Pencil, Trash2, Search, Grid2X2, SlidersHorizontal, Utensils, Bus, House, ShoppingBag, BookOpen, Smartphone, HeartPulse, BriefcaseBusiness, Gift, Banknote, Coffee, Shirt, MoreHorizontal, Check, ChevronDown, Tag, ClipboardList, Delete, Equal, Plane, PiggyBank, Car, GraduationCap, CreditCard, Landmark, Ticket, CircleDollarSign, Package} from 'lucide-react';
 
 type Currency='CNY'|'THB'; type Kind='income'|'expense'|'transfer';
-type Wallet={id:string;name:string;currency:Currency;openingBalance:number;note?:string};
+type Wallet={id:string;name:string;currency:Currency;openingBalance:number;note?:string;icon?:string};
 type Entry={id:string;title:string;amount:number;currency:Currency;kind:Kind;category:string;date:string;note?:string;walletId?:string;transferToWalletId?:string;transferToAmount?:number};
 type Budget={month:string;currency:Currency;category:string;amount:number};
 type Recurring={id:string;title:string;amount:number;currency:Currency;kind:'income'|'expense';category:string;walletId:string;frequency:'daily'|'weekly'|'monthly';nextDate:string};
 type SavingsGoal={id:string;name:string;target:number;saved:number;currency:Currency};
 type AppData={entries:Entry[];opening:Record<Currency,number>;wallets:Wallet[];budgets:Budget[];recurring:Recurring[];savingsGoals:SavingsGoal[]};
+
+const walletIconOptions=[
+ {id:'wallet',label:'กระเป๋าเงิน',keywords:'wallet money',Icon:Wallet},
+ {id:'plane',label:'ตั๋วเครื่องบิน',keywords:'plane flight travel airplane',Icon:Plane},
+ {id:'utensils',label:'ค่าอาหาร',keywords:'food restaurant meal',Icon:Utensils},
+ {id:'piggy-bank',label:'เงินเก็บ',keywords:'saving savings piggy bank',Icon:PiggyBank},
+ {id:'landmark',label:'ธนาคาร',keywords:'bank finance',Icon:Landmark},
+ {id:'shopping-bag',label:'ช้อปปิ้ง',keywords:'shopping shop',Icon:ShoppingBag},
+ {id:'house',label:'บ้าน',keywords:'home house rent',Icon:House},
+ {id:'car',label:'รถยนต์',keywords:'car vehicle transport',Icon:Car},
+ {id:'smartphone',label:'โทรศัพท์',keywords:'phone mobile smartphone',Icon:Smartphone},
+ {id:'graduation-cap',label:'การศึกษา',keywords:'education school study',Icon:GraduationCap},
+ {id:'gift',label:'ของขวัญ',keywords:'gift present',Icon:Gift},
+ {id:'credit-card',label:'บัตรเครดิต',keywords:'credit card payment',Icon:CreditCard},
+ {id:'coffee',label:'เครื่องดื่ม',keywords:'coffee drink cafe',Icon:Coffee},
+ {id:'ticket',label:'ตั๋ว',keywords:'ticket event',Icon:Ticket},
+ {id:'circle-dollar',label:'การเงิน',keywords:'money dollar finance',Icon:CircleDollarSign},
+ {id:'package',label:'พัสดุ',keywords:'package parcel delivery',Icon:Package},
+ {id:'briefcase',label:'งาน',keywords:'work business job',Icon:BriefcaseBusiness},
+ {id:'bus',label:'เดินทาง',keywords:'bus transport travel',Icon:Bus},
+ {id:'book',label:'หนังสือ',keywords:'book learning',Icon:BookOpen},
+ {id:'shirt',label:'เสื้อผ้า',keywords:'clothes fashion',Icon:Shirt}
+];
+
+function WalletIconView({name,size=18}:{name?:string;size?:number}){
+ const Icon=walletIconOptions.find(item=>item.id===name)?.Icon||Wallet;
+ return <Icon size={size}/>;
+}
 const KEY='mali-money-v2'; const symbols:Record<Currency,string>={CNY:'¥',THB:'฿'};
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmt=(n:number,c:Currency)=>symbols[c]+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -541,6 +569,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const [walletName,setWalletName]=useState('');
  const [walletOpeningBalance,setWalletOpeningBalance]=useState('0');
  const [walletNote,setWalletNote]=useState('');
+ const [walletIcon,setWalletIcon]=useState('wallet');
+ const [walletIconQuery,setWalletIconQuery]=useState('');
  const [walletDetailId,setWalletDetailId]=useState<string|null>(null);
  const [walletDetailMonth,setWalletDetailMonth]=useState(today().slice(0,7));
  const [walletEditMode,setWalletEditMode]=useState(false);
@@ -857,6 +887,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
   setWalletName('');
   setWalletOpeningBalance('0');
   setWalletNote('');
+  setWalletIcon('wallet');
+  setWalletIconQuery('');
   setWalletDrawerOpen(true);
  };
  const saveWallet=()=>{
@@ -864,7 +896,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
   const amount=Number(walletOpeningBalance);
   if(!name){showAlert('กรุณากรอกชื่อกระเป๋า');return}
   if(!Number.isFinite(amount)||amount<0){showAlert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
-  setData(d=>({...d,wallets:[...d.wallets,{id:crypto.randomUUID(),name,currency:walletDraftCurrency,openingBalance:amount,note:walletNote.trim()}]}));
+  setData(d=>({...d,wallets:[...d.wallets,{id:crypto.randomUUID(),name,currency:walletDraftCurrency,openingBalance:amount,note:walletNote.trim(),icon:walletIcon}]}));
   setWalletDrawerOpen(false);
  };
  const openWalletDetail=(wallet:Wallet)=>{
@@ -874,6 +906,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
   setWalletName(wallet.name);
   setWalletOpeningBalance(String(wallet.openingBalance));
   setWalletNote(wallet.note||'');
+  setWalletIcon(wallet.icon||'wallet');
+  setWalletIconQuery('');
  };
  const saveWalletEdit=()=>{
   const name=walletName.trim();
@@ -881,7 +915,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
   if(!walletDetailId)return;
   if(!name){showAlert('กรุณากรอกชื่อกระเป๋า');return}
   if(!Number.isFinite(amount)||amount<0){showAlert('กรุณากรอกจำนวนเงินเริ่มต้นให้ถูกต้อง');return}
-  setData(d=>({...d,wallets:d.wallets.map(w=>w.id===walletDetailId?{...w,name,openingBalance:amount,note:walletNote.trim()}:w)}));
+  setData(d=>({...d,wallets:d.wallets.map(w=>w.id===walletDetailId?{...w,name,openingBalance:amount,note:walletNote.trim(),icon:walletIcon}:w)}));
   setWalletEditMode(false);
  };
  const deleteWallet=()=>{
@@ -1148,7 +1182,7 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     </div>
     <div className="wallet-grid">
      {data.wallets.filter(w=>w.currency===totalCurrency).map(w=><button type="button" className="wallet-item" key={w.id} onClick={()=>openWalletDetail(w)}>
-      <span className="wallet-item-icon"><Wallet size={17}/></span>
+      <span className="wallet-item-icon"><WalletIconView name={w.icon}/></span>
       <b className="wallet-item-name">{w.name}</b>
       <strong>{fmt(walletBalance(w),w.currency)}</strong>
       <small>{w.currency==='CNY'?'หยวนจีน':'บาทไทย'}</small>
@@ -1353,6 +1387,20 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     </div>
     <label className="field-label">ชื่อกระเป๋า</label>
     <input className="text-field" value={walletName} onChange={e=>setWalletName(e.target.value)} placeholder="เช่น เงินเก็บ, เงินใช้ประจำวัน"/>
+    <label className="field-label">ไอคอนกระเป๋า</label>
+    <div className="wallet-icon-search">
+     <Search size={17}/>
+     <input value={walletIconQuery} onChange={e=>setWalletIconQuery(e.target.value)} placeholder="ค้นหาไอคอน เช่น เครื่องบิน, food"/>
+    </div>
+    <div className="wallet-icon-picker">
+     {walletIconOptions.filter(item=>(item.label+' '+item.keywords+' '+item.id).toLowerCase().includes(walletIconQuery.toLowerCase())).map(item=>{
+      const Icon=item.Icon;
+      return <button type="button" key={item.id} className={walletIcon===item.id?'active':''} onClick={()=>setWalletIcon(item.id)} title={item.label}>
+       <Icon size={19}/><span>{item.label}</span>
+      </button>
+     })}
+    </div>
+    <div className="wallet-icon-selected">ไอคอนที่เลือก <WalletIconView name={walletIcon}/></div>
     <label className="field-label">จำนวนเงินเริ่มต้น ({walletDraftCurrency})</label>
     <div className="amount-field"><span>{walletDraftCurrency==='CNY'?'¥':'฿'}</span><input inputMode="decimal" placeholder="0.00" value={walletOpeningBalance} onChange={e=>setWalletOpeningBalance(e.target.value.replace(/[^0-9.]/g,''))}/></div>
     <label className="field-label">บันทึกช่วยจำ</label>
@@ -1373,12 +1421,26 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
     {walletEditMode?<div className="wallet-detail-edit">
      <label className="field-label">ชื่อกระเป๋า</label>
      <input className="text-field" value={walletName} onChange={e=>setWalletName(e.target.value)} placeholder="ชื่อกระเป๋า"/>
+     <label className="field-label">ไอคอนกระเป๋า</label>
+     <div className="wallet-icon-search">
+      <Search size={17}/>
+      <input value={walletIconQuery} onChange={e=>setWalletIconQuery(e.target.value)} placeholder="ค้นหาไอคอน เช่น เครื่องบิน, food"/>
+     </div>
+     <div className="wallet-icon-picker">
+      {walletIconOptions.filter(item=>(item.label+' '+item.keywords+' '+item.id).toLowerCase().includes(walletIconQuery.toLowerCase())).map(item=>{
+       const Icon=item.Icon;
+       return <button type="button" key={item.id} className={walletIcon===item.id?'active':''} onClick={()=>setWalletIcon(item.id)} title={item.label}>
+        <Icon size={19}/><span>{item.label}</span>
+       </button>
+      })}
+     </div>
+     <div className="wallet-icon-selected">ไอคอนที่เลือก <WalletIconView name={walletIcon}/></div>
      <label className="field-label">จำนวนเงินเริ่มต้น ({selectedWallet.currency})</label>
      <div className="amount-field"><span>{selectedWallet.currency==='CNY'?'¥':'฿'}</span><input inputMode="decimal" value={walletOpeningBalance} onChange={e=>setWalletOpeningBalance(e.target.value.replace(/[^0-9.]/g,''))}/></div>
      <label className="field-label">บันทึกช่วยจำ</label>
      <textarea className="text-field wallet-note" value={walletNote} onChange={e=>setWalletNote(e.target.value)} placeholder="รายละเอียดเพิ่มเติม (ไม่บังคับ)"/>
      <div className="wallet-detail-edit-actions">
-      <button type="button" className="wallet-detail-cancel" onClick={()=>{setWalletName(selectedWallet.name);setWalletOpeningBalance(String(selectedWallet.openingBalance));setWalletNote(selectedWallet.note||'');setWalletEditMode(false)}}>ยกเลิก</button>
+      <button type="button" className="wallet-detail-cancel" onClick={()=>{setWalletName(selectedWallet.name);setWalletOpeningBalance(String(selectedWallet.openingBalance));setWalletNote(selectedWallet.note||'');setWalletIcon(selectedWallet.icon||'wallet');setWalletEditMode(false)}}>ยกเลิก</button>
       <button type="button" className="save-btn" onClick={saveWalletEdit}><Check size={18}/> บันทึกการแก้ไข</button>
      </div>
      <button type="button" className="wallet-detail-delete" onClick={deleteWallet}><Trash2 size={16}/> ลบกระเป๋านี้</button>

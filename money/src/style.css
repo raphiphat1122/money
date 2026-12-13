@@ -3580,3 +3580,197 @@ body::-webkit-scrollbar,
     flex: 0 0 31px !important;
   }
 }
+
+/* Disable blue tap highlight across the entire app */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Wallet emoji icon picker */
+.wallet-icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 8px 0 10px;
+}
+
+.wallet-icon-picker button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #faf8fd;
+  font-size: 21px;
+}
+
+.wallet-icon-picker button.active {
+  border-color: #956bd0;
+  background: #f0e8fc;
+}
+
+.wallet-icon-custom {
+  margin-bottom: 12px;
+}
+
+.wallet-item-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+
+/* Wallet Lucide icon picker styles */
+.wallet-icon-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  min-height: 42px;
+  border: 1px solid #e8def4;
+  border-radius: 12px;
+  background: #fff;
+  margin: 8px 0 12px;
+}
+
+.wallet-icon-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+}
+
+.wallet-icon-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 8px 0 12px;
+}
+
+.wallet-icon-picker button {
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #eee8f5;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #75618f;
+  font-size: 11px;
+}
+
+.wallet-icon-picker button.active {
+  border-color: #956bd0;
+  background: #f0e8fc;
+  color: #7545b5;
+}
+
+.wallet-icon-picker button span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wallet-icon-selected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #806b9b;
+  font-size: 13px;
+  margin: 8px 0 12px;
+}
+
+
+/* Malimoney refined wallet icon picker */
+.wallet-icon-search {
+  min-height: 40px;
+  padding: 0 13px;
+  gap: 9px;
+  margin: 6px 0 14px;
+  border: 1px solid #e9e1f2;
+  border-radius: 13px;
+  background: #fcfaff;
+  color: #8b75a5;
+}
+
+.wallet-icon-search input {
+  font-size: 14px;
+  color: #554568;
+}
+
+.wallet-icon-search input::placeholder {
+  color: #b7adbf;
+}
+
+.wallet-icon-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 14px;
+}
+
+.wallet-icon-picker button {
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  min-height: 49px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eee9f4;
+  border-radius: 13px;
+  background: #fbf9fd;
+  color: #88739e;
+  font-size: 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.wallet-icon-picker button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
+}
+
+.wallet-icon-picker button span {
+  display: none;
+}
+
+.wallet-icon-picker button.active {
+  border: 1.5px solid #a987d3;
+  background: #f2eafa;
+  color: #8156b2;
+}
+
+.wallet-icon-selected {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px 0 15px;
+  color: #8a789c;
+  font-size: 13px;
+}
+
+.wallet-icon-selected svg {
+  width: 19px;
+  height: 19px;
+  color: #875eb5;
+  stroke-width: 2;
+}
+
+.wallet-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wallet-item-icon svg {
+  width: 18px;
+  height: 18px;
+}
