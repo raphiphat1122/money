@@ -4846,3 +4846,647 @@ html[data-theme="dark"] .page-wrap {
   box-shadow: none !important;
 }
 
+
+/* Mailmoney: app-wide palette integration v1 */
+
+/* พื้นหลังหลักและพื้นผิว */
+.app {
+  background-color: var(--mm-page, #f7f6f8) !important;
+}
+
+.app::before {
+  background-color: var(--mm-page, #f7f6f8) !important;
+  background-image:
+    linear-gradient(to right, var(--mm-grid, rgba(170,135,215,.16)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mm-grid, rgba(170,135,215,.16)) 1px, transparent 1px),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMjIwIDE4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTk4YWNiIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIuNDgiPgo8IS0tIGFpcnBsYW5lIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNSAyNSkgcm90YXRlKC0xOCkiPgo8cGF0aCBkPSJNMCAxMiBMMzAgMCBMMjMgMTIgTDMwIDE4IEwwIDEyIEwtNSAxNyBMLTMgMTEgTC01IDYgWiIvPgo8cGF0aCBkPSJNOTAxMCBMMTMgMTggTTE1IDcgTDE4IDEzIi8+CjwvZz4KPCEtLSBjYXIgLS0+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNSAyMCkiPgo8cGF0aCBkPSJNMiAxNyBMNSA5IFE3IDUgMTIgNSBIMjUgUTI5IDUgMzEgMTAgTDM1IDE3IFYyNCBIMiBaIi8+CjxwYXRoIGQ9Ik04IDEwIEgyNyBMMzAgMTcgSDUgWiIvPgo8Y2lyY2xlIGN4PSI5IiBjeT0iMjQiIHI9IjMiLz48Y2lyY2xlIGN4PSIyOCIgY3k9IjI0IiByPSIzIi8+CjwvZz4KPCEtLSB0cmFpbiAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjIgMTA1KSI+CjxyZWN0IHg9IjIiIHk9IjAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIzNCIgcng9IjYiLz4KPHBhdGggZD0iTTcgNiBIMzEgVjE5IEg3IFogTTggMjUgSDMwIE0xMiAzNCBMNyA0MCBNMjYgMzQgTDMxIDQwIi8+CjxjaXJjbGUgY3g9IjExIiBjeT0iMjUiIHI9IjIiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjI1IiByPSIyIi8+CjwvZz4KPCEtLSBiaWN5Y2xlIC0tPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjAgMTA1KSI+CjxjaXJjbGUgY3g9IjciIGN5PSIyNCIgcj0iOSIvPjxjaXJjbGUgY3g9IjM0IiBjeT0iMjQiIHI9IjkiLz4KPHBhdGggZD0iTTcgMjQgTDE2IDEwIEwyNSAyNCBINyBMMjAgMjQgTDI3IDEwIEwzNCAyNCBNMTMgMTAgSDIwIE0yNSA4IEgzMCIvPgo8L2c+CjwhLS0gc2hpcCAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTc0IDYyKSI+CjxwYXRoIGQ9Ik0wIDE4IEgzNSBMMjkgMjkgSDggWiBNMTcgMTggVjAgTDI5IDE4IE0xNyA1IEw3IDE4Ii8+CjxwYXRoIGQ9Ik00IDM0IFExMCAzMCAxNiAzNCBUMjggMzQgVDQwIDM0Ii8+CjwvZz4KPCEtLSBzdWl0Y2FzZSAtLT4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjggNjUpIj4KPHJlY3QgeD0iMCIgeT0iNyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjI5IiByeD0iNCIvPgo8cGF0aCBkPSJNOTAgNyBWMyBIMjEgVjcgTTEwIDEyIFYzMCBNMjAgMTIgVjMwIi8+CjxjaXJjbGUgY3g9IjciIGN5PSIzOSIgcj0iMiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMzkiIHI9IjIiLz4KPC9nPgo8L3N2Zz4=");
+  background-size: 24px 24px, 24px 24px, 220px 180px;
+}
+
+/* พื้นผิวหลัก */
+.calendar-card,
+.wallet-card,
+.entry-list,
+.report,
+.transaction-summary-card,
+.transaction-day,
+.budget-section,
+.settings-page,
+.settings-entry-button,
+.phase5-card,
+.phase5-form {
+  background-color: var(--mm-card, #ffffff) !important;
+  color: var(--mm-text, #51465f);
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ส่วนหัว */
+.page-header-panel {
+  background: var(--mm-accent-soft, #e9defb) !important;
+  color: var(--mm-text, #51465f);
+}
+
+/* แถบเมนู */
+.tabs {
+  background: var(--mm-card, #ffffff) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+.tabs button:not(.add-tab) {
+  color: var(--mm-muted, #93899d);
+}
+
+.tabs button.chosen {
+  color: var(--mm-accent, #9873d3) !important;
+}
+
+.tabs button.chosen::after {
+  background: var(--mm-accent, #9873d3) !important;
+}
+
+/* ปุ่มเพิ่มรายการ */
+.tabs button.add-tab {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #ffffff !important;
+}
+
+/* ช่องเลือกและพื้นผิวรอง */
+.month-title,
+.month-picker,
+.month-tabs,
+.month-tabs-year,
+.month-tabs-year button,
+.month-tabs button,
+.currency-picker,
+.currency-picker-menu,
+.wallet-picker,
+.wallet-picker-menu,
+.wallet-total-picker {
+  background-color: var(--mm-surface, #faf9fc);
+  color: var(--mm-text, #51465f);
+  border-color: var(--mm-border, #efedf2);
+}
+
+/* Dark Mode ใช้ตัวแปรเดียวกัน ไม่ล็อกสีชุด Lavender */
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .app::before {
+  background-color: var(--mm-page, #19171e) !important;
+}
+
+html[data-theme="dark"] .page-wrap,
+html[data-theme="dark"] .calendar-card,
+html[data-theme="dark"] .wallet-card,
+html[data-theme="dark"] .entry-list,
+html[data-theme="dark"] .report,
+html[data-theme="dark"] .transaction-summary-card,
+html[data-theme="dark"] .transaction-day,
+html[data-theme="dark"] .budget-section,
+html[data-theme="dark"] .settings-page,
+html[data-theme="dark"] .settings-entry-button,
+html[data-theme="dark"] .phase5-card,
+html[data-theme="dark"] .phase5-form {
+  background-color: var(--mm-card, #25212d) !important;
+  color: var(--mm-text, #eee9f5) !important;
+  border-color: var(--mm-border, #393342) !important;
+}
+
+html[data-theme="dark"] .page-header-panel {
+  background: var(--mm-surface, #302a39) !important;
+  color: var(--mm-text, #eee9f5) !important;
+}
+
+html[data-theme="dark"] .tabs {
+  background: var(--mm-card, #25212d) !important;
+  border-color: var(--mm-border, #393342) !important;
+}
+
+html[data-theme="dark"] .tabs button:not(.add-tab) {
+  color: var(--mm-muted, #b5aabe) !important;
+}
+
+html[data-theme="dark"] .tabs button.chosen {
+  color: var(--mm-accent, #c2a4f0) !important;
+}
+
+html[data-theme="dark"] .tabs button.add-tab {
+  background: var(--mm-accent, #c2a4f0) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .month-title,
+html[data-theme="dark"] .month-picker,
+html[data-theme="dark"] .month-tabs,
+html[data-theme="dark"] .month-tabs-year,
+html[data-theme="dark"] .month-tabs-year button,
+html[data-theme="dark"] .month-tabs button,
+html[data-theme="dark"] .currency-picker,
+html[data-theme="dark"] .currency-picker-menu,
+html[data-theme="dark"] .wallet-picker,
+html[data-theme="dark"] .wallet-picker-menu,
+html[data-theme="dark"] .wallet-total-picker {
+  background: var(--mm-surface, #302a39) !important;
+  color: var(--mm-text, #eee9f5) !important;
+  border-color: var(--mm-border, #484052) !important;
+}
+
+
+/* Mailmoney: palette integration v2 */
+
+/* แถบเลือกเดือน */
+.month-tabs {
+  background: var(--mm-card, #fff) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+.month-tabs button {
+  background: var(--mm-surface, #faf9fc) !important;
+  color: var(--mm-muted, #93899d) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+.month-tabs button.active {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+  border-color: var(--mm-accent, #9873d3) !important;
+}
+
+/* ปุ่มเปลี่ยนปีและปุ่มลูกศร */
+.month-tabs-year,
+.month-tabs-year button,
+.month-arrows button {
+  background: var(--mm-card, #fff) !important;
+  color: var(--mm-text, #51465f) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ปุ่มเพิ่มรายการตรงกลางแถบนำทาง */
+.tabs button.add-tab {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--mm-accent, #9873d3) 25%, transparent) !important;
+}
+
+/* ปุ่มบันทึก */
+.save-btn,
+.entry-editor-save-btn {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+
+/* สีข้อความและหัวข้อหลัก */
+.month-head h1,
+.month-title h1,
+.wallet-card > strong,
+.section-title h2 {
+  color: var(--mm-text, #51465f);
+}
+
+/* Dark Mode */
+html[data-theme="dark"] .month-tabs {
+  background: var(--mm-card, #25212d) !important;
+}
+
+html[data-theme="dark"] .month-tabs button {
+  background: var(--mm-surface, #302a39) !important;
+  color: var(--mm-muted, #b5aabe) !important;
+  border-color: var(--mm-border, #484052) !important;
+}
+
+html[data-theme="dark"] .month-tabs button.active {
+  background: var(--mm-accent, #c2a4f0) !important;
+  color: #fff !important;
+  border-color: var(--mm-accent, #c2a4f0) !important;
+}
+
+html[data-theme="dark"] .month-tabs-year,
+html[data-theme="dark"] .month-tabs-year button,
+html[data-theme="dark"] .month-arrows button {
+  background: var(--mm-surface, #302a39) !important;
+  color: var(--mm-text, #eee9f5) !important;
+  border-color: var(--mm-border, #484052) !important;
+}
+
+html[data-theme="dark"] .month-head h1,
+html[data-theme="dark"] .month-title h1,
+html[data-theme="dark"] .wallet-card > strong,
+html[data-theme="dark"] .section-title h2 {
+  color: var(--mm-text, #eee9f5) !important;
+}
+
+
+
+/* Mailmoney: complete palette integration v3 */
+
+/* การ์ดและส่วนแสดงข้อมูล */
+.wallet-item,
+.wallet-grid > .wallet-item,
+.report-highlight,
+.entry-expanded,
+.phase5-row,
+.phase5-accordion,
+.data-management,
+.account-page,
+.account-profile {
+  background: var(--mm-card, #fff) !important;
+  color: var(--mm-text, #51465f);
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* พื้นผิวรองและปุ่มตัวเลือก */
+.entry-wallet-option,
+.entry-wallet-trigger,
+.wallet-icon-picker,
+.entry-title-accordion .capsule-option,
+.type-tabs,
+.category-grid button,
+.calculator-popover,
+.wallet-drawer,
+.entry-wallet-options {
+  background: var(--mm-surface, #faf9fc) !important;
+  color: var(--mm-text, #51465f);
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ปุ่มที่ถูกเลือก */
+.type-tabs button.active,
+.category-grid button.picked,
+.entry-wallet-option.active,
+.phase5-row button.active,
+.phase5-primary,
+.custom-time-confirm {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+  border-color: var(--mm-accent, #9873d3) !important;
+}
+
+/* หน้าต่างและแผงลอย */
+.modal,
+.entry-date-modal,
+.delete-confirm-modal,
+.conflict-modal,
+.calculator-popover,
+.wallet-drawer,
+.wallet-icon-picker {
+  background: var(--mm-card, #fff) !important;
+  color: var(--mm-text, #51465f);
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ช่องกรอกข้อมูล */
+.search,
+.search input,
+.text-field,
+.amount-field,
+.amount-field input,
+.entry-title-input,
+.entry-editor-textarea,
+.entry-time-picker,
+.entry-time-picker input,
+.phase5-form input,
+.phase5-form select,
+.phase5-item input,
+textarea,
+select {
+  background-color: var(--mm-surface, #faf9fc) !important;
+  color: var(--mm-text, #51465f) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ปุ่มปิดและปุ่มรอง */
+.modal-head button,
+.entry-date-close,
+.entry-calendar-month-head button,
+.custom-time-unit button {
+  background: var(--mm-surface, #faf9fc) !important;
+  color: var(--mm-text, #51465f) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* ปุ่มบันทึกและปุ่มหลัก */
+.save-btn,
+.entry-editor-save-btn,
+.custom-time-confirm,
+.phase5-primary {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+
+/* ข้อความทั่วไป */
+.month-head h1,
+.month-title h1,
+.wallet-card > strong,
+.wallet-grid .wallet-item-name,
+.wallet-grid .wallet-item > strong,
+.section-title h2,
+.modal-head h2,
+.phase5-card h2 {
+  color: var(--mm-text, #51465f) !important;
+}
+
+/* เส้นแบ่งและกรอบ */
+.entry,
+.wallet-split,
+.phase5-form,
+.report-total {
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+/* สีข้อความรอง */
+.caption,
+.section-title small,
+.section-title > span,
+.wallet-title,
+.wallet-split small,
+.entry-text small,
+.report-pair small,
+.report-highlight small,
+.report-highlight span,
+.phase5-card > p {
+  color: var(--mm-muted, #93899d);
+}
+
+/* สีธีมในโหมดมืด */
+html[data-theme="dark"] .wallet-item,
+html[data-theme="dark"] .wallet-grid > .wallet-item,
+html[data-theme="dark"] .report-highlight,
+html[data-theme="dark"] .entry-expanded,
+html[data-theme="dark"] .phase5-row,
+html[data-theme="dark"] .phase5-accordion,
+html[data-theme="dark"] .data-management,
+html[data-theme="dark"] .account-page,
+html[data-theme="dark"] .account-profile,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .entry-date-modal,
+html[data-theme="dark"] .delete-confirm-modal,
+html[data-theme="dark"] .conflict-modal {
+  background: var(--mm-card, #25212d) !important;
+  color: var(--mm-text, #eee9f5) !important;
+  border-color: var(--mm-border, #484052) !important;
+}
+
+html[data-theme="dark"] .entry-wallet-option,
+html[data-theme="dark"] .entry-wallet-trigger,
+html[data-theme="dark"] .wallet-icon-picker,
+html[data-theme="dark"] .entry-title-accordion .capsule-option,
+html[data-theme="dark"] .type-tabs,
+html[data-theme="dark"] .category-grid button,
+html[data-theme="dark"] .calculator-popover,
+html[data-theme="dark"] .wallet-drawer,
+html[data-theme="dark"] .entry-wallet-options,
+html[data-theme="dark"] .search,
+html[data-theme="dark"] .search input,
+html[data-theme="dark"] .text-field,
+html[data-theme="dark"] .amount-field,
+html[data-theme="dark"] .amount-field input,
+html[data-theme="dark"] .entry-title-input,
+html[data-theme="dark"] .entry-editor-textarea,
+html[data-theme="dark"] .entry-time-picker,
+html[data-theme="dark"] .entry-time-picker input,
+html[data-theme="dark"] .phase5-form input,
+html[data-theme="dark"] .phase5-form select,
+html[data-theme="dark"] .phase5-item input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: var(--mm-surface, #302a39) !important;
+  color: var(--mm-text, #eee9f5) !important;
+  border-color: var(--mm-border, #484052) !important;
+}
+
+
+/* Mailmoney: Dark Mode ใช้พื้นหลังเรียบ ไม่มีลายตาราง */
+html[data-theme="dark"] .app::before {
+  background-color: var(--mm-page, #19171e) !important;
+  background-image: none !important;
+}
+
+html[data-theme="dark"] .type-tabs button.active,
+html[data-theme="dark"] .category-grid button.picked,
+html[data-theme="dark"] .entry-wallet-option.active,
+html[data-theme="dark"] .phase5-row button.active,
+html[data-theme="dark"] .phase5-primary,
+html[data-theme="dark"] .custom-time-confirm,
+html[data-theme="dark"] .save-btn,
+html[data-theme="dark"] .entry-editor-save-btn {
+  background: var(--mm-accent, #c2a4f0) !important;
+  color: #fff !important;
+  border-color: var(--mm-accent, #c2a4f0) !important;
+}
+
+
+/* Mailmoney: settings mode buttons follow selected theme */
+.settings-mode-options button {
+  background: var(--mm-card, #fff) !important;
+  color: var(--mm-muted, #93899d) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+}
+
+.settings-mode-options button.active {
+  background: var(--mm-accent-soft, #f5efff) !important;
+  color: var(--mm-accent, #9873d3) !important;
+  border-color: var(--mm-accent, #9873d3) !important;
+}
+
+
+/* Mailmoney: budget and Phase 5 buttons follow selected theme */
+.budget-input-row button,
+.phase5-row button.active,
+.phase5-primary {
+  background: var(--mm-accent, #9873d3) !important;
+  border-color: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+
+.phase5-row button:not(.active) {
+  background: var(--mm-card, #fff) !important;
+  border-color: var(--mm-border, #efedf2) !important;
+  color: var(--mm-accent, #9873d3) !important;
+}
+
+.budget-input-row button:focus-visible,
+.phase5-row button:focus-visible,
+.phase5-primary:focus-visible {
+  outline: 2px solid var(--mm-accent, #9873d3) !important;
+  outline-offset: 2px;
+}
+
+
+/* Mailmoney: palette integration group 1 - navigation and calendar */
+
+/* เมนูที่เลือก */
+.tabs button.chosen {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+
+.tabs button.chosen::after {
+  background: var(--mm-accent, #9873d3) !important;
+}
+
+/* วันที่เลือกในปฏิทิน */
+.day.selected {
+  background: var(--mm-accent-soft, #e9defb) !important;
+  color: var(--mm-accent, #9873d3) !important;
+}
+
+/* วงกลมแสดงวันที่ปัจจุบัน */
+.day.today span {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+
+/* วันที่ปัจจุบันเมื่อถูกเลือก */
+.day.selected.today span {
+  background: var(--mm-accent, #9873d3) !important;
+  color: #fff !important;
+}
+/* Lock decorative grid background to the viewport */
+.app::before {
+  position: fixed !important;
+  inset: 0 !important;
+  background-attachment: fixed !important;
+  pointer-events: none !important;
+}
+
+/* Anchor calculator tools and keypad toward the bottom */
+.modal-backdrop:has(.modal.entry-calculator) .calculator-bottom-tools {
+  margin-top: auto !important;
+}
+
+/* Horizontal scrolling for calculator detail tabs */
+.calculator-bottom-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.calculator-bottom-tools::-webkit-scrollbar {
+  display: none;
+}
+
+.calculator-bottom-tools > * {
+  flex: 0 0 auto;
+  min-width: max-content;
+  scroll-snap-align: start;
+}
+
+.calculator-bottom-tools .capsule-option,
+.calculator-bottom-tools .phase5-date-trigger {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.calculator-bottom-tools .phase5-date-picker {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+
+
+/* Capsule width fits its content */
+.calculator-bottom-tools .capsule-option,
+.calculator-bottom-tools .phase5-date-trigger {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  box-sizing: border-box;
+  justify-content: center;
+  gap: 7px;
+  padding-left: 13px;
+  padding-right: 13px;
+  white-space: nowrap;
+}
+
+.calculator-bottom-tools .entry-title-accordion,
+.calculator-bottom-tools .phase5-date-picker {
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: max-content;
+}
+/* เมนูที่เลือก: แสดงเฉพาะเส้นขีดด้านล่าง */
+.tabs button.chosen {
+  background: transparent !important;
+  color: var(--mm-accent, #9873d3) !important;
+  box-shadow: none !important;
+}
+
+.tabs button.chosen::after {
+  background: var(--mm-accent, #9873d3) !important;
+}
+
+/* Remove purple backgrounds from month and top currency selectors */
+.month-tabs button.active {
+  background: transparent !important;
+  color: var(--mm-accent, #9873d3) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.month-arrows .currency-picker {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .month-tabs button.active {
+  background: transparent !important;
+  color: var(--mm-accent, #c2a4f0) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .month-arrows .currency-picker {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+
+/* Remove background from the top month and currency header */
+.page-header-panel {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .page-header-panel {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Restore currency capsule without restoring the header background */
+.month-arrows .currency-picker {
+  background: var(--mm-surface, #faf9fc) !important;
+  border: 1px solid var(--mm-border, #efedf2) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  color: var(--mm-text, #51465f) !important;
+}
+
+html[data-theme="dark"] .month-arrows .currency-picker {
+  background: var(--mm-surface, #302a39) !important;
+  border-color: var(--mm-border, #484052) !important;
+  color: var(--mm-text, #eee9f5) !important;
+}
+
+/* Keep month and currency controls pinned at the top */
+.page-header-panel {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  align-self: flex-start;
+}
+
+/* Keep the header readable while content scrolls underneath */
+.page-header-panel {
+  isolation: isolate;
+}

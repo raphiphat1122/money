@@ -564,7 +564,8 @@ function MoneyApp({uid,initialData,cloudVersion,syncOnMount}:{uid:string;initial
  const [hasRecovery,setHasRecovery]=useState(()=>{
   try{return !!localStorage.getItem(userKey+'.recovery')}catch{return false}
  });const [deleteEntryId,setDeleteEntryId]=useState<string|null>(null);const [currency,setCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.currency');return v==='CNY'||v==='THB'?v:'CNY'}catch{return 'CNY'}});const [month,setMonth]=useState(today().slice(0,7));const [selected,setSelected]=useState(today());const [page,setPage]=useState<'calendar'|'list'|'finance'|'account'|'settings'>('calendar');
-const [themeMode,setThemeMode]=useState<'light'|'dark'|'system'>(()=>{try{const v=localStorage.getItem('mailmoney.themeMode');return v==='light'||v==='dark'||v==='system'?v:'light'}catch{return 'light'}});const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.totalCurrency');return v==='CNY'||v==='THB'?v:'THB'}catch{return 'THB'}});const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
+const [themeMode,setThemeMode]=useState<'light'|'dark'|'system'>(()=>{try{const v=localStorage.getItem('mailmoney.themeMode');return v==='light'||v==='dark'||v==='system'?v:'light'}catch{return 'light'}});
+const [modal,setModal]=useState(false);const [kind,setKind]=useState<Kind>('expense');const [editing,setEditing]=useState<Entry|null>(null);const [query,setQuery]=useState('');const [monthPickerOpen,setMonthPickerOpen]=useState(false);const [currencyPickerOpen,setCurrencyPickerOpen]=useState(false);const [totalCurrency,setTotalCurrency]=useState<Currency>(()=>{try{const v=localStorage.getItem(userKey+'.pref.totalCurrency');return v==='CNY'||v==='THB'?v:'THB'}catch{return 'THB'}});const [totalCurrencyPickerOpen,setTotalCurrencyPickerOpen]=useState(false);
  const [walletDrawerOpen,setWalletDrawerOpen]=useState(false);
  const [walletDraftCurrency,setWalletDraftCurrency]=useState<Currency>('CNY');
  const [walletName,setWalletName]=useState('');
@@ -628,13 +629,30 @@ const [themeMode,setThemeMode]=useState<'light'|'dark'|'system'>(()=>{try{const 
   }catch{}
  },[currency,totalCurrency,goalCurrency,userKey]);
 
- // บันทึกและใช้งานโหมดธีม
+ // บันทึกและใช้งานโหมดธีม Lavender
  useEffect(()=>{
-  try{localStorage.setItem('mailmoney.themeMode',themeMode)}catch{}
+  try{
+   localStorage.setItem('mailmoney.themeMode',themeMode);
+  }catch{}
   const media=window.matchMedia('(prefers-color-scheme: dark)');
+  const root=document.documentElement;
   const apply=()=>{
    const dark=themeMode==='dark'||(themeMode==='system'&&media.matches);
-   document.documentElement.dataset.theme=dark?'dark':'light';
+   root.dataset.theme=dark?'dark':'light';
+   const accent=dark?'#c2a4f0':'#9873d3';
+   const values={
+    '--primary':accent,
+    '--mm-accent':accent,
+    '--mm-accent-soft':`color-mix(in srgb, ${accent} 14%, ${dark?'#25212d':'#ffffff'})`,
+    '--mm-page':dark?'#19171e':'#f7f6f8',
+    '--mm-card':dark?'#25212d':'#ffffff',
+    '--mm-surface':dark?'#302a39':'#faf9fc',
+    '--mm-text':dark?'#eee9f5':'#51465f',
+    '--mm-muted':dark?'#b5aabe':'#93899d',
+    '--mm-border':dark?'#484052':'#efedf2',
+    '--mm-grid':dark?'rgba(190,160,230,.07)':'rgba(170,135,215,.16)'
+   };
+   Object.entries(values).forEach(([key,value])=>root.style.setProperty(key,value));
   };
   apply();
   media.addEventListener('change',apply);
@@ -1748,8 +1766,14 @@ function EntryModal({currency,wallets,walletBalance,initial,kind,onClose,onSave,
    html.style.overscrollBehavior=oldHtml.overscrollBehavior;
   };
  },[]);
- const initialWalletId=initial?.walletId||wallets.find(w=>w.currency===currency)?.id||wallets[0]?.id||'';
+ const lastUsedWalletId=typeof window!=='undefined'?localStorage.getItem('malimoney-last-entry-wallet-id'):null;
+ const initialWalletId=initial?.walletId||(wallets.some(w=>w.id===lastUsedWalletId)?lastUsedWalletId:wallets.find(w=>w.currency===currency)?.id||wallets[0]?.id||'');
  const [walletId,setWalletId]=useState(initialWalletId);
+ useEffect(()=>{
+  if(walletId && wallets.some(w=>w.id===walletId)){
+   localStorage.setItem('malimoney-last-entry-wallet-id',walletId);
+  }
+ },[walletId,wallets]);
  const initialTargetId=initial?.transferToWalletId||wallets.find(w=>w.id!==initialWalletId)?.id||'';
  const [transferToWalletId,setTransferToWalletId]=useState(initialTargetId);
  const [transferToAmount,setTransferToAmount]=useState(initial?.transferToAmount?String(initial.transferToAmount):'');
@@ -1761,6 +1785,7 @@ function EntryModal({currency,wallets,walletBalance,initial,kind,onClose,onSave,
  const [date,setDate]=useState(initial?.date||today());
  const [time,setTime]=useState(initial?.time||`${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`);
  const [dateCalendarMonth,setDateCalendarMonth]=useState((initial?.date||today()).slice(0,7));
+ const [calculatorDetailTab,setCalculatorDetailTab]=useState<'title'|'date'|'note'>('title');
  const [note,setNote]=useState(initial?.note||'');
  const [noteOpen,setNoteOpen]=useState(false);
  const [noteDraft,setNoteDraft]=useState(initial?.note||'');
@@ -2035,7 +2060,7 @@ function EntryModal({currency,wallets,walletBalance,initial,kind,onClose,onSave,
      <div className="delete-confirm-icon entry-editor-icon"><ClipboardList size={23}/></div>
      <h2 id="entry-title-modal-heading">แก้ไขชื่อรายการ</h2>
      <p>ตั้งชื่อรายการตามที่ต้องการ</p>
-     <textarea className="entry-editor-textarea" rows={3} autoFocus value={titleDraft} onChange={e=>setTitleDraft(e.target.value)} placeholder="กรอกชื่อรายการ..."/>
+     <textarea className="entry-editor-textarea" rows={4} autoFocus value={titleDraft} onChange={e=>setTitleDraft(e.target.value)} placeholder="กรอกชื่อรายการ..."/>
      <div className="delete-confirm-actions">
       <button type="button" className="delete-cancel-btn" onClick={()=>setTitleOpen(false)}>ยกเลิก</button>
       <button type="button" className="entry-editor-save-btn" onClick={()=>{setTitle(titleDraft.trim()||category);setTitleEdited(true);setTitleOpen(false)}}>บันทึก</button>
